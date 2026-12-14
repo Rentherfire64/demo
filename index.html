@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Showroom Interactivo | Catálogo de Plantillas Web</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090d;
+      --bar: #13131c;
+      --surface: #1b1b26;
+      --accent: #6366f1;
+      --accent-2: #ff4522;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* =========================================
+       BARRA SUPERIOR DE CONTROL (PESTANAS + DISPOSITIVOS)
+       ========================================= */
+    .studio-topbar {
+      background: var(--bar);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      z-index: 100;
+    }
+
+    .studio-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    /* PESTAÑAS DE MODELOS */
+    .model-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 5px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .tab-item {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.25s ease;
+    }
+
+    .tab-item:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .tab-item.active {
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      color: #ffffff;
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.35);
+    }
+
+    .tab-num {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.28);
+    }
+
+    /* CONTROLES DE VISTA (PC / TABLET / CELULAR / FULLSCREEN) */
+    .viewport-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .vp-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .vp-btn:hover,
+    .vp-btn.active {
+      color: #fff;
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, 0.18);
+    }
+
+    /* =========================================
+       CONTENEDOR DEL VISOR (IFRAME)
+       ========================================= */
+    .preview-stage {
+      flex: 1;
+      background: radial-gradient(circle at center, #161622 0%, #09090d 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 14px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .preview-stage.fullscreen-mode {
+      padding: 0;
+    }
+
+    .frame-shell {
+      width: 100%;
+      height: 100%;
+      background: #000;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.65);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), height 0.45s ease, border-radius 0.3s ease;
+    }
+
+    .preview-stage.fullscreen-mode .frame-shell {
+      border-radius: 0;
+      border: none;
+    }
+
+    .frame-shell.size-tablet {
+      width: 768px;
+      max-width: 100%;
+      border-width: 8px;
+      border-color: #242433;
+      border-radius: 26px;
+    }
+
+    .frame-shell.size-mobile {
+      width: 390px;
+      max-width: 100%;
+      border-width: 10px;
+      border-color: #242433;
+      border-radius: 34px;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #09090d;
+    }
+
+    /* Barra inferior informativa */
+    .studio-footer {
+      background: var(--bar);
+      border-top: 1px solid var(--border);
+      padding: 7px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .feature-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .feature-pills span {
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px 10px;
+      border-radius: 999px;
+      color: #cbd5e1;
+    }
+
+    @media (max-width: 768px) {
+      .studio-topbar { padding: 8px 12px; gap: 8px; }
+      .vp-hide-mobile { display: none; }
+      .preview-stage { padding: 6px; }
+      .studio-footer { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA DE PESTAÑAS -->
+  <header class="studio-topbar">
+    <div class="studio-brand">
+      <span class="brand-dot"></span>
+      <span>CATÁLOGO INTERACTIVO</span>
+    </div>
+
+    <div class="model-tabs" role="tablist">
+      <button class="tab-item active" data-model="modelo1" type="button">
+        <span class="tab-num">01</span>
+        Editorial 3D &amp; Degradé
+      </button>
+      <button class="tab-item" data-model="modelo2" type="button">
+        <span class="tab-num">02</span>
+        Pop &amp; Kinetic Motion
+      </button>
+      <button class="tab-item" data-model="modelo3" type="button">
+        <span class="tab-num">03</span>
+        Estética &amp; Servicios
+      </button>
+    </div>
+
+    <div class="viewport-controls">
+      <button class="vp-btn active vp-hide-mobile" data-size="desktop" type="button" title="Vista Escritorio">🖥️ PC</button>
+      <button class="vp-btn vp-hide-mobile" data-size="tablet" type="button" title="Vista Tablet">📱 Tablet</button>
+      <button class="vp-btn vp-hide-mobile" data-size="mobile" type="button" title="Vista Celular">📲 Móvil</button>
+      <button class="vp-btn" id="fullscreenBtn" type="button" title="Expandir vista">⛶ Expandir</button>
+    </div>
+  </header>
+
+  <!-- VISOR PRINCIPAL -->
+  <main class="preview-stage" id="previewStage">
+    <div class="frame-shell" id="frameShell">
+      <iframe id="templateFrame" title="Vista previa del modelo"></iframe>
+    </div>
+  </main>
+
+  <!-- BARRA INFERIOR CON DETALLES DEL MODELO ACTIVO -->
+  <footer class="studio-footer">
+    <div id="modelDescription"><strong>Modelo 01:</strong> Apertura fragmentada automática, Scroll-Expand 3D, pestañas con degradé vertical y botones píldora.</div>
+    <div class="feature-pills" id="modelTags">
+      <span>HTML5 / CSS3 / JS</span>
+      <span>100% Responsive</span>
+      <span>Editable</span>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       PLANTILLAS EMBEBIDAS (CADA UNA CON SU PROPIO HTML/CSS/JS)
+       ========================================================= -->
+
+  <!-- MODELO 1: EDITORIAL 3D + SHATTER + DEGRADÉ VERTICAL + SCROLL EXPAND -->
+  <template id="tpl-modelo1">
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090d; --surface: #13131b; --accent-1: #ff4522;
+      --accent-2: #6366f1; --accent-3: #38bdf8; --text: #f8fafc;
+      --muted: #94a3b8; --border: rgba(255, 255, 255, 0.09); --radius: 22px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; line-height: 1.55; }
+    .ambient-aurora {
+      position: fixed; inset: -20%;
+      background: radial-gradient(circle at 18% 22%, rgba(255, 69, 34, 0.14), transparent 45%),
+                  radial-gradient(circle at 82% 28%, rgba(99, 102, 241, 0.16), transparent 45%);
+      filter: blur(48px); animation: auroraFloat 14s ease-in-out infinite alternate; pointer-events: none; z-index: 0;
+    }
+    @keyframes auroraFloat { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(3%, -2%) scale(1.05); } }
+    nav {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%); width: min(92%, 1020px);
+      background: rgba(19, 19, 27, 0.82); backdrop-filter: blur(14px); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 999px; display: flex; justify-content: space-between; align-items: center; z-index: 1000;
+    }
+    .logo { font-weight: 800; padding-left: 12px; background: linear-gradient(90deg, #fff, var(--accent-3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .nav-group { display: flex; gap: 6px; }
+    .pill-link {
+      position: relative; display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px;
+      border-radius: 999px; color: #fff; text-decoration: none; font-size: 0.88rem; font-weight: 600;
+      overflow: hidden; z-index: 1; border: none; background: transparent; cursor: pointer;
+    }
+    .pill-link .circle-fill {
+      position: absolute; width: 240px; height: 240px; background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      border-radius: 50%; transform: translate(-50%, -50%) scale(0); transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none; z-index: -1;
+    }
+    .pill-link:hover .circle-fill { transform: translate(-50%, -50%) scale(1.25); }
+    .pill-arrow { width: 24px; height: 24px; border-radius: 50%; background: var(--accent-1); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; }
+    .btn-dark-pill { background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border); }
+    .hero {
+      position: relative; z-index: 1; min-height: 92vh; max-width: 1160px; margin: 0 auto;
+      padding: 120px 24px 50px; display: grid; grid-template-columns: 1fr 1.05fr; align-items: center; gap: 40px;
+    }
+    .badge { display: inline-block; padding: 6px 14px; border-radius: 999px; background: rgba(99, 102, 241, 0.16); border: 1px solid rgba(99, 102, 241, 0.38); color: var(--accent-3); font-size: 0.8rem; font-weight: 600; margin-bottom: 18px; }
+    .hero-text h1 { font-size: clamp(2.4rem, 5vw, 4.4rem); font-weight: 800; line-height: 0.98; letter-spacing: -1.8px; text-transform: uppercase; margin-bottom: 18px; }
+    .hero-text p { color: var(--muted); font-size: 1.02rem; max-width: 440px; margin-bottom: 26px; }
+    .shatter-stage { position: relative; width: 100%; height: 470px; border-radius: 28px; overflow: hidden; background: #111118; border: 1px solid var(--border); }
+    .shatter-stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 50%, rgba(255, 69, 34, 0.16) 78%, var(--bg) 100%); pointer-events: none; z-index: 4; }
+    .shatter-grid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); z-index: 2; }
+    .shatter-tile { background-image: url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=85'); background-size: 400% 400%; }
+    .scroll-expand-wrapper { position: relative; z-index: 1; padding: 20px 0 80px; display: flex; justify-content: center; perspective: 1200px; }
+    .scroll-expand-box {
+      width: 74%; height: 430px; border-radius: 28px; background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 55%, #0c4a6e 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16); display: flex; justify-content: center; align-items: center; padding: 30px;
+      transition: width 0.15s ease-out, border-radius 0.15s ease-out;
+    }
+    .tilt-card { position: relative; transform-style: preserve-3d; transition: transform 0.12s ease-out; cursor: pointer; overflow: hidden; }
+    .tilt-glare { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.25s; z-index: 3; }
+    .tilt-card:hover .tilt-glare { opacity: 1; }
+    .showcase-image-box { width: min(540px, 95%); height: 300px; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.22); display: flex; flex-direction: column; justify-content: flex-end; padding: 22px; position: relative; }
+    .showcase-image-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.45s ease; z-index: 1; }
+    .showcase-image-box:hover img { transform: scale(1.08); }
+    .showcase-caption { position: relative; z-index: 2; background: rgba(11, 12, 16, 0.78); backdrop-filter: blur(10px); border: 1px solid var(--border); padding: 14px 18px; border-radius: 14px; transform: translateZ(30px); }
+    .marquee-section { padding: 48px 0; overflow: hidden; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: rgba(19, 19, 27, 0.5); }
+    .marquee-track { display: flex; gap: 24px; width: max-content; animation: scrollMarquee 22s linear infinite; }
+    .marquee-card { background: var(--surface); border: 1px solid var(--border); padding: 14px 28px; border-radius: 14px; font-weight: 700; }
+    @keyframes scrollMarquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    section { position: relative; z-index: 1; padding: 70px 24px; max-width: 1100px; margin: 0 auto; }
+    .section-header { text-align: center; margin-bottom: 36px; }
+    .section-header h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); font-weight: 800; margin-bottom: 8px; }
+    .tabs-nav { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 30px; }
+    .tab-btn { background: var(--surface); color: var(--muted); border: 1px solid var(--border); padding: 10px 22px; border-radius: 999px; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: #fff; color: #09090d; }
+    .tab-panel { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 34px; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; }
+    .tab-panel.active { display: grid; }
+    .wipe-fade-container { position: relative; width: 100%; height: 290px; border-radius: 18px; overflow: hidden; background: linear-gradient(135deg, #191924, #2b1310); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .behind-content { position: relative; z-index: 1; text-align: center; padding: 20px; opacity: 0.35; transition: opacity 0.5s; }
+    .wipe-fade-container:hover .behind-content { opacity: 1; }
+    .wipe-image-layer {
+      position: absolute; inset: 0; z-index: 2;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 38%, #000 62%, #000 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, transparent 38%, #000 62%, #000 100%);
+      -webkit-mask-size: 100% 260%; mask-size: 100% 260%;
+      -webkit-mask-position: 0% 100%; mask-position: 0% 100%;
+      transition: -webkit-mask-position 0.85s ease, mask-position 0.85s ease, transform 0.85s ease;
+    }
+    .wipe-image-layer img { width: 100%; height: 100%; object-fit: cover; }
+    .wipe-fade-container:hover .wipe-image-layer { -webkit-mask-position: 0% 0%; mask-position: 0% 0%; transform: translateY(14px); }
+    @media (max-width: 780px) {
+      .nav-group { display: none; }
+      .hero { grid-template-columns: 1fr; text-align: center; padding-top: 100px; }
+      .shatter-stage { height: 350px; }
+      .scroll-expand-box { width: 92%; height: 330px; }
+      .tab-panel.active { grid-template-columns: 1fr; padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-aurora"></div>
+  <nav>
+    <div class="logo">STUDIO.UI</div>
+    <div class="nav-group">
+      <a href="#inicio" class="pill-link"><span class="circle-fill"></span>Inicio</a>
+      <a href="#showcase" class="pill-link"><span class="circle-fill"></span>3D &amp; Scroll</a>
+      <a href="#servicios" class="pill-link"><span class="circle-fill"></span>Secciones</a>
+    </div>
+    <button id="replayBtn" class="pill-link btn-dark-pill" type="button"><span class="circle-fill"></span>Repetir Apertura <span class="pill-arrow">↻</span></button>
+  </nav>
+  <header class="hero" id="inicio">
+    <div class="hero-text">
+      <div class="badge">✨ Apertura Fragmentada + Degradés &amp; 3D</div>
+      <h1>Diseño Web Que Cautiva Al Instante</h1>
+      <p>Apertura fragmentada en 16 piezas, barridos en degradé de arriba hacia abajo, inclinación 3D al apoyar el mouse y botones líquidos redondeados.</p>
+      <a href="#showcase" class="pill-link btn-dark-pill"><span class="circle-fill"></span>Explorar Efectos <span class="pill-arrow">↓</span></a>
+    </div>
+    <div class="shatter-stage"><div class="shatter-grid" id="shatterGrid"></div></div>
+  </header>
+  <div class="scroll-expand-wrapper" id="showcase">
+    <div class="scroll-expand-box" id="expandBox">
+      <div class="showcase-image-box tilt-card">
+        <div class="tilt-glare"></div>
+        <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1000&q=80" alt="3D">
+        <div class="showcase-caption">
+          <h3>Scroll-Expand + Efecto 3D Hover</h3>
+          <p>El bloque crece al deslizar y la imagen se inclina en 3D con reflejo de luz.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="marquee-section">
+    <div class="marquee-track">
+      <div class="marquee-card">⚡ Carga Ultra Rápida</div><div class="marquee-card">📱 100% Responsive</div>
+      <div class="marquee-card">🎨 Máscaras en Degradé</div><div class="marquee-card">✨ Animaciones 60 FPS</div>
+      <div class="marquee-card">⚡ Carga Ultra Rápida</div><div class="marquee-card">📱 100% Responsive</div>
+      <div class="marquee-card">🎨 Máscaras en Degradé</div><div class="marquee-card">✨ Animaciones 60 FPS</div>
+    </div>
+  </div>
+  <section id="servicios">
+    <div class="section-header">
+      <h2>Pestañas con Revelado Vertical</h2>
+      <p style="color:var(--muted)">Apoya el cursor sobre la imagen para desvanecerla de arriba hacia abajo.</p>
+    </div>
+    <div class="tabs-nav">
+      <button class="tab-btn active" data-tab="t1">01. Landing Impacto</button>
+      <button class="tab-btn" data-tab="t2">02. Catálogo Dinámico</button>
+    </div>
+    <div class="tab-panel active" id="t1">
+      <div><h3 style="margin-bottom:10px;">Primera impresión inolvidable</h3><p style="color:var(--muted);">La fotografía se disuelve de arriba hacia abajo revelando detalles clave sin saturar la pantalla.</p></div>
+      <div class="wipe-fade-container">
+        <div class="behind-content"><strong style="color:var(--accent-1)">VISTA REVELADA</strong><h3>Propuesta de Valor</h3><p style="color:var(--muted);font-size:0.9rem;">Texto oculto descubierto al pasar el mouse.</p></div>
+        <div class="wipe-image-layer"><img src="https://images.unsplash.com/photo-1558655146-d09347e92766?auto=format&fit=crop&w=900&q=80" alt="Landing"></div>
+      </div>
+    </div>
+    <div class="tab-panel" id="t2">
+      <div><h3 style="margin-bottom:10px;">Catálogo modular limpio</h3><p style="color:var(--muted);">Organiza tus servicios o productos en pestañas instantáneas adaptadas a celulares.</p></div>
+      <div class="wipe-fade-container">
+        <div class="behind-content"><strong style="color:var(--accent-3)">CATÁLOGO</strong><h3>Productos &amp; Servicios</h3><p style="color:var(--muted);font-size:0.9rem;">Navegación fluida en 0.1 segundos.</p></div>
+        <div class="wipe-image-layer"><img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80" alt="Catálogo"></div>
+      </div>
+    </div>
+  </section>
+  <script>
+    const grid = document.getElementById('shatterGrid'), tiles = [];
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+      const t = document.createElement('div'); t.className = 'shatter-tile';
+      t.style.backgroundPosition = `${(c/3)*100}% ${(r/3)*100}%`; grid.appendChild(t); tiles.push(t);
+    }
+    function playShatter() {
+      tiles.forEach(t => {
+        t.style.transition = 'none'; t.style.opacity = '0'; t.style.filter = 'blur(8px)';
+        t.style.transform = `translate(${(Math.random()-0.5)*220}px, ${(Math.random()-0.5)*220}px) rotate(${(Math.random()-0.5)*40}deg) scale(0.5)`;
+      });
+      requestAnimationFrame(() => setTimeout(() => {
+        tiles.forEach((t, i) => {
+          t.style.transition = `all 1s cubic-bezier(0.16, 1, 0.3, 1) ${i*40}ms`;
+          t.style.opacity = '1'; t.style.filter = 'blur(0)'; t.style.transform = 'translate(0,0) rotate(0) scale(1)';
+        });
+      }, 60));
+    }
+    window.addEventListener('DOMContentLoaded', playShatter);
+    document.getElementById('replayBtn').addEventListener('click', playShatter);
+    document.querySelectorAll('.pill-link').forEach(l => {
+      const c = l.querySelector('.circle-fill');
+      l.addEventListener('mouseenter', e => { const r = l.getBoundingClientRect(); c.style.left = `${e.clientX-r.left}px`; c.style.top = `${e.clientY-r.top}px`; });
+    });
+    const expandBox = document.getElementById('expandBox');
+    window.addEventListener('scroll', () => {
+      const r = expandBox.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) {
+        const p = Math.min(Math.max((window.innerHeight - r.top) / (window.innerHeight * 0.85), 0), 1);
+        expandBox.style.width = `${74 + p*22}%`;
+      }
+    });
+    document.querySelectorAll('.tilt-card').forEach(card => {
+      const g = card.querySelector('.tilt-glare');
+      card.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect(), x = e.clientX-r.left, y = e.clientY-r.top;
+        card.style.transform = `perspective(900px) rotateX(${((y-r.height/2)/(r.height/2))*-14}deg) rotateY(${((x-r.width/2)/(r.width/2))*14}deg) scale(1.03)`;
+        g.style.background = `radial-gradient(circle at ${(x/r.width)*100}% ${(y/r.height)*100}%, rgba(255,255,255,0.28), transparent 65%)`;
+      });
+      card.addEventListener('mouseleave', () => card.style.transform = 'perspective(900px) rotateX(0) rotateY(0) scale(1)');
+    });
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn, .tab-panel').forEach(el => el.classList.remove('active'));
+      b.classList.add('active'); document.getElementById(b.dataset.tab).classList.add('active');
+    }));
+  </script>
+</body>
+</html>
+  </template>
+
+  <!-- MODELO 2: POP & KINETIC MOTION (MAZO DE TARJETAS + PARTÍCULAS + CAMBIO DE PALETA) -->
+  <template id="tpl-modelo2">
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg: #0c0a14; --surface: #161326; --c1: #ff2a85; --c2: #7c3aed; --c3: #00f5d4; --c4: #fee440; --text: #fff; --muted: #b4b0c9; --border: rgba(255,255,255,0.12); }
+    body.theme-tropical { --bg: #081214; --surface: #102226; --c1: #ff6b35; --c2: #00bbf9; --c3: #00f59b; }
+    body.theme-candy { --bg: #130914; --surface: #221024; --c1: #ff4d6d; --c2: #c77dff; --c3: #ffd166; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; transition: background 0.45s; }
+    .blob { position: fixed; border-radius: 50%; filter: blur(75px); opacity: 0.4; pointer-events: none; z-index: 0; animation: dance 12s infinite alternate; }
+    .b1 { width: 380px; height: 380px; background: var(--c1); top: -60px; left: -60px; }
+    .b2 { width: 420px; height: 420px; background: var(--c2); bottom: -80px; right: -60px; animation-delay: -5s; }
+    @keyframes dance { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(60px,-50px) scale(1.15); } }
+    .cursor-dot { position: fixed; width: 11px; height: 11px; border-radius: 50%; pointer-events: none; z-index: 9999; animation: dotFade 0.7s ease-out forwards; }
+    @keyframes dotFade { 0% { opacity: 0.9; transform: translate(-50%,-50%) scale(1); } 100% { opacity: 0; transform: translate(-50%,-80%) scale(0.1); } }
+    nav {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%); width: min(92%, 1020px);
+      background: rgba(22, 19, 38, 0.82); backdrop-filter: blur(16px); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 999px; display: flex; justify-content: space-between; align-items: center; z-index: 1000;
+    }
+    .brand { font-family: 'Syne', sans-serif; font-weight: 800; padding-left: 12px; background: linear-gradient(90deg, var(--c3), var(--c1), var(--c4)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .jelly-pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius: 999px; color: #fff;
+      text-decoration: none; font-weight: 700; font-size: 0.85rem; border: 1px solid var(--border); background: rgba(255,255,255,0.08);
+      cursor: pointer; transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .jelly-pill:hover { transform: scale(1.08) rotate(-1.5deg); border-color: var(--c3); }
+    .hero {
+      position: relative; z-index: 1; min-height: 92vh; max-width: 1140px; margin: 0 auto;
+      padding: 120px 24px 50px; display: grid; grid-template-columns: 1.05fr 0.95fr; align-items: center; gap: 40px;
+    }
+    .hero h1 { font-family: 'Syne', sans-serif; font-size: clamp(2.6rem, 5.2vw, 4.6rem); line-height: 0.96; margin-bottom: 18px; }
+    .gradient-word { background: linear-gradient(90deg, var(--c1), var(--c4), var(--c3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .deck-wrapper { position: relative; width: 100%; height: 430px; display: flex; justify-content: center; align-items: center; cursor: pointer; }
+    .deck-card {
+      position: absolute; width: min(330px, 85%); height: 400px; border-radius: 26px; overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.22); box-shadow: 0 25px 60px rgba(0,0,0,0.55);
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .deck-card img { width: 100%; height: 100%; object-fit: cover; }
+    .deck-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(12,10,20,0.92) 10%, transparent 60%); }
+    .deck-info { position: absolute; bottom: 20px; left: 20px; z-index: 2; }
+    .deck-card[data-pos="0"] { z-index: 3; transform: translate(0,0) rotate(0) scale(1); }
+    .deck-card[data-pos="1"] { z-index: 2; transform: translate(24px,14px) rotate(6deg) scale(0.94); filter: brightness(0.8); }
+    .deck-card[data-pos="2"] { z-index: 1; transform: translate(-24px,22px) rotate(-6deg) scale(0.88); filter: brightness(0.65); }
+    .crossed-ribbons { position: relative; z-index: 2; padding: 45px 0; overflow: hidden; }
+    .ribbon { display: flex; width: max-content; padding: 12px 0; font-family: 'Syne', sans-serif; font-weight: 800; text-transform: uppercase; }
+    .r1 { background: linear-gradient(90deg, var(--c1), var(--c2)); transform: rotate(-2.5deg); animation: rl 16s linear infinite; }
+    .r2 { background: var(--c3); color: #09090d; transform: rotate(2.5deg); margin-top: -10px; animation: rr 18s linear infinite; }
+    .ribbon span { padding: 0 24px; }
+    @keyframes rl { 0% { transform: rotate(-2.5deg) translateX(0); } 100% { transform: rotate(-2.5deg) translateX(-50%); } }
+    @keyframes rr { 0% { transform: rotate(2.5deg) translateX(-50%); } 100% { transform: rotate(2.5deg) translateX(0); } }
+    section { position: relative; z-index: 1; padding: 60px 24px 90px; max-width: 1100px; margin: 0 auto; text-align: center; }
+    .theme-box { background: var(--surface); border: 1px solid var(--border); border-radius: 28px; padding: 40px 24px; }
+    .theme-btns { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+    @media (max-width: 780px) { .hero { grid-template-columns: 1fr; text-align: center; padding-top: 100px; } }
+  </style>
+</head>
+<body>
+  <div class="blob b1"></div><div class="blob b2"></div>
+  <nav>
+    <div class="brand">POP.STUDIO</div>
+    <button id="shuffleBtn" class="jelly-pill" type="button">Mezclar Tarjetas ↻</button>
+  </nav>
+  <header class="hero">
+    <div>
+      <h1 style="margin-bottom:18px;">Webs Con <span class="gradient-word">Energía</span> &amp; Ritmo Propio</h1>
+      <p style="color:var(--muted);margin-bottom:26px;">Haz clic en el mazo de tarjetas para rotarlas, mueve el mouse para dejar estela neón y cambia la paleta de colores abajo.</p>
+      <a href="#colores" class="jelly-pill">Probar Paletas en Vivo ↓</a>
+    </div>
+    <div class="deck-wrapper" id="deck">
+      <div class="deck-card" data-pos="0"><img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80"><div class="deck-info"><small style="color:var(--c3)">01 / 03 • Clic</small><h3>Arte &amp; Branding</h3></div></div>
+      <div class="deck-card" data-pos="1"><img src="https://images.unsplash.com/photo-1558655146-d09347e92766?auto=format&fit=crop&w=800&q=80"><div class="deck-info"><small style="color:var(--c3)">02 / 03 • Clic</small><h3>Tiendas Creativas</h3></div></div>
+      <div class="deck-card" data-pos="2"><img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=800&q=80"><div class="deck-info"><small style="color:var(--c3)">03 / 03 • Clic</small><h3>Eventos &amp; Música</h3></div></div>
+    </div>
+  </header>
+  <div class="crossed-ribbons">
+    <div class="ribbon r1"><span>✦ DISEÑO INTERACTIVO</span><span>✦ FÍSICA ELÁSTICA</span><span>✦ ESTÉTICA POP</span><span>✦ DISEÑO INTERACTIVO</span><span>✦ FÍSICA ELÁSTICA</span><span>✦ ESTÉTICA POP</span></div>
+    <div class="ribbon r2"><span>★ CAMBIO DE COLOR EN VIVO</span><span>★ MAZO DE TARJETAS</span><span>★ 60 FPS FLUIDO</span><span>★ CAMBIO DE COLOR EN VIVO</span><span>★ MAZO DE TARJETAS</span><span>★ 60 FPS FLUIDO</span></div>
+  </div>
+  <section id="colores">
+    <div class="theme-box">
+      <h2 style="font-family:'Syne',sans-serif;font-size:2rem;margin-bottom:10px;">Cambia la Estética en 1 Clic</h2>
+      <p style="color:var(--muted);">Transforma toda la paleta cromática en vivo para adaptar la web a cualquier marca.</p>
+      <div class="theme-btns">
+        <button class="jelly-pill" data-theme="" type="button">🟣 Neón Cyber</button>
+        <button class="jelly-pill" data-theme="theme-tropical" type="button">🌴 Tropical Pop</button>
+        <button class="jelly-pill" data-theme="theme-candy" type="button">🍓 Candy Estudio</button>
+      </div>
+    </div>
+  </section>
+  <script>
+    const cards = document.querySelectorAll('.deck-card');
+    const rotate = () => cards.forEach(c => c.dataset.pos = (parseInt(c.dataset.pos)+1)%cards.length);
+    document.getElementById('deck').addEventListener('click', rotate);
+    document.getElementById('shuffleBtn').addEventListener('click', rotate);
+    setInterval(rotate, 4200);
+    const cols = ['#ff2a85','#00f5d4','#fee440','#7c3aed']; let last = 0;
+    window.addEventListener('mousemove', e => {
+      if (Date.now() - last < 40) return; last = Date.now();
+      const d = document.createElement('div'); d.className = 'cursor-dot';
+      d.style.left = e.clientX+'px'; d.style.top = e.clientY+'px'; d.style.background = cols[Math.floor(Math.random()*4)];
+      document.body.appendChild(d); setTimeout(() => d.remove(), 700);
+    });
+    document.querySelectorAll('[data-theme]').forEach(b => b.addEventListener('click', () => document.body.className = b.dataset.theme));
+  </script>
+</body>
+</html>
+  </template>
+
+  <!-- MODELO 3: ESTÉTICA, WELLNESS & SERVICIOS PREMIUM (LUMINOSO + DEGRADÉ EDITORIAL) -->
+  <template id="tpl-modelo3">
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg: #faf7f4; --surface: #ffffff; --rose: #c97b63; --rose-dark: #9e5640; --sand: #efe7df; --text: #231f20; --muted: #6e6566; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+    nav {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%); width: min(92%, 1020px);
+      background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(35,31,32,0.08);
+      padding: 10px 22px; border-radius: 999px; display: flex; justify-content: space-between; align-items: center; z-index: 1000;
+    }
+    .logo { font-family: 'Cormorant Garamond', serif; font-size: 1.45rem; font-weight: 700; letter-spacing: 0.5px; }
+    .btn-rose {
+      background: var(--rose); color: #fff; padding: 10px 22px; border-radius: 999px; text-decoration: none;
+      font-size: 0.86rem; font-weight: 600; transition: transform 0.25s, background 0.25s; display: inline-block;
+    }
+    .btn-rose:hover { background: var(--rose-dark); transform: translateY(-2px); }
+    .hero {
+      max-width: 1140px; margin: 0 auto; padding: 130px 24px 60px;
+      display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 44px;
+    }
+    .hero h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.8rem, 5.5vw, 4.6rem); line-height: 1; margin-bottom: 18px; }
+    .hero h1 em { color: var(--rose); font-style: italic; }
+    .hero p { color: var(--muted); margin-bottom: 28px; max-width: 440px; }
+    .portrait-fade {
+      position: relative; height: 470px; border-radius: 260px 260px 24px 24px; overflow: hidden;
+      -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+    }
+    .portrait-fade img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s ease; }
+    .portrait-fade:hover img { transform: scale(1.06); }
+    section { max-width: 1100px; margin: 0 auto; padding: 60px 24px 90px; }
+    .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 24px; margin-top: 34px; }
+    .service-card {
+      background: var(--surface); border-radius: 24px; overflow: hidden; border: 1px solid rgba(35,31,32,0.07);
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+    .service-card:hover { transform: translateY(-8px); box-shadow: 0 20px 45px rgba(201, 123, 99, 0.14); }
+    .service-img {
+      height: 230px; overflow: hidden;
+      -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+    }
+    .service-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+    .service-card:hover .service-img img { transform: scale(1.08); }
+    .service-body { padding: 0 24px 26px; margin-top: -12px; }
+    .service-body h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; margin-bottom: 6px; }
+    .service-body p { color: var(--muted); font-size: 0.92rem; margin-bottom: 14px; }
+    .price-pill { display: inline-block; background: var(--sand); color: var(--rose-dark); font-weight: 700; font-size: 0.82rem; padding: 5px 14px; border-radius: 999px; }
+    @media (max-width: 780px) { .hero { grid-template-columns: 1fr; text-align: center; padding-top: 105px; } .portrait-fade { height: 370px; } }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="logo">AURA ESTÉTICA</div>
+    <a href="#tratamientos" class="btn-rose">Reservar Turno</a>
+  </nav>
+  <header class="hero">
+    <div>
+      <small style="text-transform:uppercase;letter-spacing:1.5px;color:var(--rose);font-weight:700;">Cuidado Facial &amp; Bienestar</small>
+      <h1>Realza tu <em>belleza</em> natural con armonía</h1>
+      <p>Plantilla editorial luminosa ideal para centros de estética, estudios de uñas, spas o marcas personales con reservas directas.</p>
+      <a href="#tratamientos" class="btn-rose">Ver Tratamientos ↓</a>
+    </div>
+    <div class="portrait-fade">
+      <img src="https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=900&q=80" alt="Estética">
+    </div>
+  </header>
+  <section id="tratamientos">
+    <h2 style="font-family:'Cormorant Garamond',serif;font-size:2.6rem;text-align:center;">Servicios Destacados</h2>
+    <div class="services-grid">
+      <article class="service-card">
+        <div class="service-img"><img src="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=800&q=80" alt="Facial"></div>
+        <div class="service-body">
+          <h3>Limpieza Facial Profunda</h3>
+          <p>Renovación celular e hidratación intensiva con activos botánicos.</p>
+          <span class="price-pill">Sesión 60 min • Turno Online</span>
+        </div>
+      </article>
+      <article class="service-card">
+        <div class="service-img"><img src="https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=800&q=80" alt="Nails"></div>
+        <div class="service-body">
+          <h3>Nail Art &amp; Kapping</h3>
+          <p>Esmaltado semipermanente y diseño personalizado de alta duración.</p>
+          <span class="price-pill">Catálogo • WhatsApp Directo</span>
+        </div>
+      </article>
+      <article class="service-card">
+        <div class="service-img"><img src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=800&q=80" alt="Spa"></div>
+        <div class="service-body">
+          <h3>Masajes Descontracturantes</h3>
+          <p>Sesiones relajantes con aromaterapia en un ambiente cálido.</p>
+          <span class="price-pill">Gift Cards Disponibles</span>
+        </div>
+      </article>
+    </div>
+  </section>
+</body>
+</html>
+  </template>
+
+  <script>
+    const frame = document.getElementById('templateFrame');
+    const stage = document.getElementById('previewStage');
+    const shell = document.getElementById('frameShell');
+    const descEl = document.getElementById('modelDescription');
+    const tagsEl = document.getElementById('modelTags');
+
+    const modelMeta = {
+      modelo1: {
+        desc: '<strong>Modelo 01 (Editorial 3D & Degradé):</strong> Apertura fragmentada automática en 16 piezas, Scroll-Expand 3D, pestañas con degradé vertical y botones píldora.',
+        tags: ['Apertura Fragmentada', 'Tilt 3D', 'Degradé Vertical']
+      },
+      modelo2: {
+        desc: '<strong>Modelo 02 (Pop & Kinetic Motion):</strong> Mazo de tarjetas apiladas interactivas, estela de partículas neón, doble cinta cruzada y cambio de paleta en vivo.',
+        tags: ['Card Deck', 'Física Elástica', 'Selector de Temas']
+      },
+      modelo3: {
+        desc: '<strong>Modelo 03 (Estética & Servicios Premium):</strong> Estética editorial clara con retrato en degradé, tarjetas de servicios y enfoque en reservas directas.',
+        tags: ['Rubro Estética / Salud', 'Diseño Luminoso', 'Mobile First']
+      }
+    };
+
+    function loadModel(modelKey) {
+      const tpl = document.getElementById(`tpl-${modelKey}`);
+      if (!tpl) return;
+      frame.srcdoc = tpl.innerHTML;
+
+      const meta = modelMeta[modelKey];
+      if (meta) {
+        descEl.innerHTML = meta.desc;
+        tagsEl.innerHTML = meta.tags.map(t => `<span>${t}</span>`).join('');
+      }
+    }
+
+    // Cambio de pestañas de modelos
+    document.querySelectorAll('.tab-item').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        loadModel(tab.dataset.model);
+      });
+    });
+
+    // Cambio de tamaño de dispositivo (PC / Tablet / Móvil)
+    document.querySelectorAll('[data-size]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-size]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        shell.classList.remove('size-tablet', 'size-mobile');
+        if (btn.dataset.size === 'tablet') shell.classList.add('size-tablet');
+        if (btn.dataset.size === 'mobile') shell.classList.add('size-mobile');
+      });
+    });
+
+    // Botón expandir pantalla completa
+    const fsBtn = document.getElementById('fullscreenBtn');
+    fsBtn.addEventListener('click', () => {
+      stage.classList.toggle('fullscreen-mode');
+      fsBtn.classList.toggle('active');
+      fsBtn.textContent = stage.classList.contains('fullscreen-mode') ? '✕ Salir' : '⛶ Expandir';
+    });
+
+    // Cargar el Modelo 1 por defecto al abrir
+    loadModel('modelo1');
+  </script>
+</body>
+</html>
