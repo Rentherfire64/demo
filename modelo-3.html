@@ -1,1 +1,889 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sofía Valdés · Content Creator & CM</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Syne', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        void: '#070709',
+                        surface: '#0f0f14',
+                        neonCoral: '#ff4d6d',
+                        champagne: '#e8c39e',
+                        electricCyan: '#38bdf8',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070709;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        #three-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: grab;
+        }
+        #three-canvas:active {
+            cursor: grabbing;
+        }
+        .ambient-glow {
+            transition: background 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .tilt-card {
+            transform-style: preserve-3d;
+            transition: transform 0.18s ease-out, border-color 0.35s ease;
+            will-change: transform;
+        }
+        .tilt-card:hover {
+            border-color: rgba(255, 255, 255, 0.28);
+        }
+        .tilt-card:hover .card-img {
+            transform: scale(1.06);
+        }
+        .card-img {
+            transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .modal-backdrop {
+            background: rgba(5, 5, 8, 0.86);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+        .modal-enter {
+            animation: modalIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .toast {
+            transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-[#ff4d6d] selection:text-white">
 
+    <header class="fixed top-0 left-0 right-0 z-40 px-6 sm:px-10 lg:px-14 py-5 flex items-center justify-between bg-[#070709]/70 backdrop-blur-md border-b border-white/[0.06]">
+        <a href="#inicio" class="flex items-center gap-3 group">
+            <span id="nav-dot" class="w-2.5 h-2.5 rounded-full bg-[#ff4d6d] shadow-[0_0_16px_#ff4d6d] transition-all duration-500"></span>
+            <span class="font-display font-bold text-sm sm:text-base tracking-tight">Sofía Valdés <span class="font-sans font-normal text-white/45 text-xs sm:text-sm ml-1">· Content Creator & CM</span></span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-9 text-[11px] font-medium tracking-[0.22em] uppercase text-white/60">
+            <a href="#work" class="hover:text-white transition-colors">Work</a>
+            <a href="#servicios" class="hover:text-white transition-colors">Servicios</a>
+            <button onclick="openContactModal()" class="hover:text-white transition-colors uppercase">Contact</button>
+        </nav>
+
+        <button onclick="toggleMobileMenu()" class="flex items-center gap-2.5 glass px-4 py-2 rounded-full text-[11px] font-semibold tracking-[0.16em] uppercase hover:bg-white hover:text-[#070709] transition-all duration-300">
+            <span class="hidden sm:inline">Menu</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 7.5h16.5M3.75 16.5h16.5" />
+            </svg>
+        </button>
+    </header>
+
+    <div id="mobile-menu" class="fixed inset-0 z-50 hidden flex-col items-center justify-center gap-8 modal-backdrop">
+        <button onclick="toggleMobileMenu()" class="absolute top-6 right-6 w-11 h-11 rounded-full glass flex items-center justify-center text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+        <a href="#work" onclick="toggleMobileMenu()" class="font-display text-4xl font-bold hover:text-[#ff4d6d] transition-colors">Work</a>
+        <a href="#servicios" onclick="toggleMobileMenu()" class="font-display text-4xl font-bold hover:text-[#ff4d6d] transition-colors">Servicios</a>
+        <button onclick="toggleMobileMenu(); openContactModal();" class="font-display text-4xl font-bold hover:text-[#ff4d6d] transition-colors">Contact</button>
+    </div>
+
+    <main>
+        <section id="inicio" class="relative min-h-screen w-full overflow-hidden flex flex-col justify-between pt-28 pb-10 px-6 sm:px-10 lg:px-14">
+            <div id="ambient-glow-1" class="ambient-glow absolute -top-20 right-[10%] w-[560px] h-[560px] rounded-full blur-[130px] opacity-30 pointer-events-none" style="background: radial-gradient(circle, #ff4d6d 0%, transparent 70%);"></div>
+            <div id="ambient-glow-2" class="ambient-glow absolute bottom-0 -left-24 w-[460px] h-[460px] rounded-full blur-[120px] opacity-20 pointer-events-none" style="background: radial-gradient(circle, #ff4d6d 0%, transparent 70%);"></div>
+
+            <div class="absolute inset-0 z-10">
+                <canvas id="three-canvas"></canvas>
+            </div>
+
+            <div class="relative z-20 max-w-7xl mx-auto w-full my-auto pointer-events-none grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-6 space-y-6">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass text-[10px] uppercase tracking-[0.24em] text-white/80">
+                        <span id="hero-pill-dot" class="w-1.5 h-1.5 rounded-full bg-[#ff4d6d] animate-pulse"></span>
+                        <span id="hero-eyebrow">Estudio Digital · Buenos Aires</span>
+                    </div>
+
+                    <h1 class="font-display font-extrabold text-4xl sm:text-6xl xl:text-7xl leading-[1.02] tracking-tight text-white drop-shadow-[0_10px_30px_rgba(0,0,0,0.65)]">
+                        Contenido en <br>
+                        <span id="hero-gradient-text" class="text-transparent bg-clip-text" style="background-image: linear-gradient(90deg, #ff4d6d, #ff9ebb);">movimiento 3D.</span>
+                    </h1>
+
+                    <p id="hero-subtitle" class="text-sm sm:text-base text-white/70 leading-relaxed max-w-md drop-shadow-[0_4px_16px_rgba(0,0,0,0.75)]">
+                        Reels de alto impacto, ganchos orgánicos y estrategia de comunidad diseñada para detener el scroll y convertir audiencias en clientes.
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-4 pt-2 pointer-events-auto">
+                        <a href="#work" class="px-6 py-3.5 rounded-full bg-white text-[#070709] font-semibold text-xs uppercase tracking-[0.16em] hover:scale-105 transition-transform">
+                            Explorar Work
+                        </a>
+                        <button onclick="openContactModal()" class="px-6 py-3.5 rounded-full glass text-white font-medium text-xs uppercase tracking-[0.16em] hover:bg-white/10 transition-colors">
+                            Agenda abierta
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="relative z-20 max-w-7xl mx-auto w-full flex flex-col sm:flex-row items-center justify-between gap-4 pt-6">
+                <div class="glass p-1.5 rounded-full flex items-center gap-1 pointer-events-auto">
+                    <button data-mode="reels" class="mode-btn px-4 py-2 rounded-full text-[11px] font-semibold uppercase tracking-wider transition-all duration-300 bg-[#ff4d6d] text-white shadow-[0_0_20px_rgba(255,77,109,0.45)]">
+                        Reels & UGC
+                    </button>
+                    <button data-mode="editorial" class="mode-btn px-4 py-2 rounded-full text-[11px] font-medium uppercase tracking-wider transition-all duration-300 text-white/60 hover:text-white">
+                        Feed Editorial
+                    </button>
+                    <button data-mode="studio" class="mode-btn px-4 py-2 rounded-full text-[11px] font-medium uppercase tracking-wider transition-all duration-300 text-white/60 hover:text-white">
+                        Tech & Studio
+                    </button>
+                </div>
+
+                <div class="hidden sm:flex items-center gap-3 text-[10px] uppercase tracking-[0.22em] text-white/45 pointer-events-none">
+                    <span class="w-8 h-[1px] bg-white/25"></span>
+                    <span>Arrastrá el teléfono 3D para rotar</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="work" class="py-24 sm:py-32 border-t border-white/[0.06] bg-[#070709]">
+            <div class="px-6 sm:px-10 lg:px-14 max-w-7xl mx-auto mb-12 flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <p class="text-[11px] uppercase tracking-[0.28em] text-white/40 mb-3">Selección curada</p>
+                    <h2 class="font-display text-3xl sm:text-5xl font-bold tracking-tight">Work & Casos</h2>
+                </div>
+                <div class="flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-white/45">
+                    <span>Drag or scroll to explore</span>
+                    <svg class="w-4 h-4 text-white/70" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                    </svg>
+                </div>
+            </div>
+
+            <div id="projects-strip" class="flex gap-7 overflow-x-auto no-scrollbar px-6 sm:px-10 lg:px-14 pb-10 cursor-grab active:cursor-grabbing select-none"></div>
+        </section>
+
+        <section id="servicios" class="py-24 sm:py-32 px-6 sm:px-10 lg:px-14 border-t border-white/[0.06] bg-[#0b0b10]">
+            <div class="max-w-7xl mx-auto">
+                <div class="max-w-2xl mb-16">
+                    <p class="text-[11px] uppercase tracking-[0.28em] text-white/40 mb-3">Capacidades</p>
+                    <h2 class="font-display text-3xl sm:text-5xl font-bold tracking-tight mb-4">Servicios</h2>
+                    <p class="text-sm sm:text-base text-white/55">Tres pilares integrados para posicionar tu marca con coherencia estética y resultados medibles.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <article class="group rounded-3xl bg-[#111117] border border-white/[0.08] hover:border-[#ff4d6d]/60 transition-all duration-300 p-8 sm:p-10 flex flex-col justify-between hover:-translate-y-1.5">
+                        <div>
+                            <span class="font-display text-xs tracking-[0.24em] text-[#ff4d6d]">01</span>
+                            <h3 class="font-display text-2xl font-bold mt-4 mb-3">Estrategia & Gestión CM</h3>
+                            <p class="text-sm text-white/60 leading-relaxed">
+                                Calendario editorial mensual, copywriting persuasivo, comunidad activa, análisis de métricas y optimización continua del perfil.
+                            </p>
+                        </div>
+                        <button onclick="openContactModal('Estrategia & Gestión CM')" class="mt-8 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-white/80 group-hover:text-[#ff4d6d] transition-colors">
+                            Consultar
+                            <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
+                        </button>
+                    </article>
+
+                    <article class="group rounded-3xl bg-[#111117] border border-white/[0.08] hover:border-[#e8c39e]/60 transition-all duration-300 p-8 sm:p-10 flex flex-col justify-between hover:-translate-y-1.5">
+                        <div>
+                            <span class="font-display text-xs tracking-[0.24em] text-[#e8c39e]">02</span>
+                            <h3 class="font-display text-2xl font-bold mt-4 mb-3">Producción UGC & Reels</h3>
+                            <p class="text-sm text-white/60 leading-relaxed">
+                                Videos verticales dinámicos con ganchos de retención, storytelling auténtico y edición rítmica lista para orgánico y pauta digital.
+                            </p>
+                        </div>
+                        <button onclick="openContactModal('Producción UGC & Reels')" class="mt-8 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-white/80 group-hover:text-[#e8c39e] transition-colors">
+                            Consultar
+                            <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
+                        </button>
+                    </article>
+
+                    <article class="group rounded-3xl bg-[#111117] border border-white/[0.08] hover:border-[#38bdf8]/60 transition-all duration-300 p-8 sm:p-10 flex flex-col justify-between hover:-translate-y-1.5">
+                        <div>
+                            <span class="font-display text-xs tracking-[0.24em] text-[#38bdf8]">03</span>
+                            <h3 class="font-display text-2xl font-bold mt-4 mb-3">Dirección de Arte & Fotografía</h3>
+                            <p class="text-sm text-white/60 leading-relaxed">
+                                Moodboards editoriales, producción fotográfica de producto y lifestyle, iluminación cuidada y curaduría visual de feed.
+                            </p>
+                        </div>
+                        <button onclick="openContactModal('Dirección de Arte & Fotografía')" class="mt-8 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-white/80 group-hover:text-[#38bdf8] transition-colors">
+                            Consultar
+                            <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
+                        </button>
+                    </article>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="border-t border-white/[0.06] px-6 sm:px-10 lg:px-14 py-10 max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/40">
+        <p>© 2026 Sofía Valdés · Content Creator & CM.</p>
+        <div class="flex items-center gap-6">
+            <a href="https://instagram.com" target="_blank" rel="noreferrer" class="hover:text-white transition-colors">Instagram</a>
+            <a href="https://tiktok.com" target="_blank" rel="noreferrer" class="hover:text-white transition-colors">TikTok</a>
+            <button onclick="openContactModal()" class="hover:text-white transition-colors">Contact</button>
+        </div>
+    </footer>
+
+    <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 modal-backdrop">
+        <div class="modal-enter relative w-full max-w-3xl max-h-[90vh] overflow-y-auto no-scrollbar rounded-3xl bg-[#0f0f15] border border-white/10 shadow-2xl">
+            <button onclick="closeProjectModal()" class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full glass flex items-center justify-center text-white/80 hover:text-white hover:bg-white/15 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+
+            <div class="relative h-64 sm:h-80 overflow-hidden">
+                <img id="modal-img" src="" alt="" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#0f0f15] via-[#0f0f15]/25 to-transparent"></div>
+                <span id="modal-category" class="absolute bottom-5 left-6 px-3.5 py-1 rounded-full glass text-[10px] uppercase tracking-[0.2em] font-semibold text-white"></span>
+            </div>
+
+            <div class="p-6 sm:p-9 space-y-6">
+                <div>
+                    <h3 id="modal-title" class="font-display text-2xl sm:text-4xl font-bold tracking-tight mb-2"></h3>
+                    <p id="modal-description" class="text-sm sm:text-base text-white/65 leading-relaxed"></p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 pt-4 border-t border-white/[0.08]" id="modal-metrics"></div>
+
+                <div id="modal-gallery" class="grid grid-cols-2 gap-3 pt-2"></div>
+
+                <div class="pt-5 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
+                    <span class="text-xs text-white/45">¿Querés potenciar tu marca con este formato?</span>
+                    <button id="modal-cta-btn" class="px-6 py-3 rounded-full bg-white text-[#070709] text-xs font-bold uppercase tracking-wider hover:bg-[#ff4d6d] hover:text-white transition-colors">
+                        Hablemos del proyecto
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="contact-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+        <div class="modal-enter relative w-full max-w-md rounded-3xl bg-[#0f0f15] border border-white/10 p-7 sm:p-9 shadow-2xl">
+            <button onclick="closeContactModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full glass flex items-center justify-center text-white/70 hover:text-white transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+
+            <p class="text-[10px] uppercase tracking-[0.26em] text-[#ff4d6d] font-semibold mb-2">Contact</p>
+            <h3 class="font-display text-2xl sm:text-3xl font-bold tracking-tight mb-2">Creemos algo único</h3>
+            <p class="text-xs sm:text-sm text-white/55 mb-6">Escribime directo para packs mensuales, producciones UGC o consultoría.</p>
+
+            <div class="space-y-3 mb-6">
+                <a href="mailto:hola@sofiavaldes.com" class="w-full py-3.5 px-4 rounded-2xl bg-white text-[#070709] hover:bg-[#ff4d6d] hover:text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors">
+                    hola@sofiavaldes.com
+                </a>
+                <button onclick="copyEmail()" class="w-full py-3 px-4 rounded-2xl border border-dashed border-white/20 hover:border-white/50 text-white/80 hover:text-white text-xs font-medium tracking-wider uppercase transition-colors">
+                    Copiar email al portapapeles
+                </button>
+                <a href="https://wa.me/5491100000000" target="_blank" rel="noreferrer" class="w-full py-3 px-4 rounded-2xl glass hover:bg-white/10 text-white text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors">
+                    Escribir por WhatsApp
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" /></svg>
+                </a>
+            </div>
+
+            <div class="flex items-center justify-center gap-6 text-xs text-white/45 pt-5 border-t border-white/[0.08]">
+                <a href="https://instagram.com" target="_blank" rel="noreferrer" class="hover:text-white transition-colors">Instagram</a>
+                <a href="https://tiktok.com" target="_blank" rel="noreferrer" class="hover:text-white transition-colors">TikTok</a>
+                <a href="https://linkedin.com" target="_blank" rel="noreferrer" class="hover:text-white transition-colors">LinkedIn</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-4 opacity-0 pointer-events-none z-[60] px-5 py-3 rounded-full bg-white text-[#070709] text-xs font-semibold tracking-wide shadow-2xl">
+        Email copiado: hola@sofiavaldes.com
+    </div>
+
+    <script>
+        const MODES = {
+            reels: {
+                name: 'Reels & UGC',
+                accent: '#ff4d6d',
+                accent2: '#ff9ebb',
+                hex: 0xff4d6d,
+                subtitle: 'Reels de alto impacto, ganchos orgánicos y estrategia de comunidad diseñada para detener el scroll y convertir audiencias en clientes.',
+                metric: '1.2M VIEWS · +4.8% ENG',
+                tag: 'REEL · VIRAL HOOK',
+                cardTitle: 'Lanzamiento Skincare'
+            },
+            editorial: {
+                name: 'Feed Editorial',
+                accent: '#e8c39e',
+                accent2: '#f7e6d4',
+                hex: 0xe8c39e,
+                subtitle: 'Estética minimalista luxury, curaduría cromática y dirección de arte para elevar el valor percibido de cada publicación.',
+                metric: '84K GUARDADOS · 5.6% ENG',
+                tag: 'EDITORIAL · FEED',
+                cardTitle: 'Cápsula Otoño'
+            },
+            studio: {
+                name: 'Tech & Studio',
+                accent: '#38bdf8',
+                accent2: '#bae6fd',
+                hex: 0x38bdf8,
+                subtitle: 'Producción visual vibrante, iluminación de estudio y narrativa ágil optimizada para lanzamientos, campañas y pauta digital.',
+                metric: '3.4X ROAS · +68% CTR',
+                tag: 'STUDIO · ADS READY',
+                cardTitle: 'Review & Unboxing'
+            }
+        };
+
+        let activeMode = 'reels';
+        let scene, camera, renderer, phoneGroup, screenCanvas, screenCtx, screenTexture;
+        let ringLight1, ringLight2, accentLight, rimLight, particlesMesh;
+        let orbitCards = [];
+        let isDragging3D = false, prevX = 0, prevY = 0;
+        let targetRotY = -0.35, targetRotX = 0.08;
+        let currentRotY = -0.35, currentRotX = 0.08;
+        let mouseX = 0, mouseY = 0;
+
+        function roundedRectPath(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+        }
+
+        function drawPhoneScreen(modeKey) {
+            const m = MODES[modeKey];
+            const w = 512, h = 1024;
+            screenCtx.clearRect(0, 0, w, h);
+
+            const bg = screenCtx.createLinearGradient(0, 0, w, h);
+            bg.addColorStop(0, '#0d0d14');
+            bg.addColorStop(0.45, m.accent + '55');
+            bg.addColorStop(1, '#09090d');
+            screenCtx.fillStyle = bg;
+            screenCtx.fillRect(0, 0, w, h);
+
+            const radial = screenCtx.createRadialGradient(w * 0.5, h * 0.36, 40, w * 0.5, h * 0.4, 340);
+            radial.addColorStop(0, m.accent2 + 'cc');
+            radial.addColorStop(0.5, m.accent + '66');
+            radial.addColorStop(1, 'rgba(0,0,0,0)');
+            screenCtx.fillStyle = radial;
+            screenCtx.fillRect(0, 0, w, h);
+
+            screenCtx.fillStyle = '#070709';
+            roundedRectPath(screenCtx, w / 2 - 70, 26, 140, 34, 17);
+            screenCtx.fill();
+
+            screenCtx.fillStyle = 'rgba(255,255,255,0.16)';
+            roundedRectPath(screenCtx, 36, 102, 230, 42, 21);
+            screenCtx.fill();
+            screenCtx.fillStyle = '#ffffff';
+            screenCtx.font = '600 18px Inter, sans-serif';
+            screenCtx.fillText(m.tag, 56, 129);
+
+            screenCtx.fillStyle = 'rgba(255,255,255,0.12)';
+            roundedRectPath(screenCtx, 42, 210, w - 84, 410, 32);
+            screenCtx.fill();
+            screenCtx.strokeStyle = 'rgba(255,255,255,0.28)';
+            screenCtx.lineWidth = 2;
+            screenCtx.stroke();
+
+            screenCtx.fillStyle = 'rgba(255,255,255,0.92)';
+            screenCtx.beginPath();
+            screenCtx.arc(w / 2, 415, 52, 0, Math.PI * 2);
+            screenCtx.fill();
+
+            screenCtx.fillStyle = '#070709';
+            screenCtx.beginPath();
+            screenCtx.moveTo(w / 2 - 14, 392);
+            screenCtx.lineTo(w / 2 + 24, 415);
+            screenCtx.lineTo(w / 2 - 14, 438);
+            screenCtx.closePath();
+            screenCtx.fill();
+
+            screenCtx.fillStyle = 'rgba(255,255,255,0.95)';
+            screenCtx.font = '700 34px Syne, sans-serif';
+            screenCtx.fillText('@sofiavaldes', 42, 705);
+
+            screenCtx.fillStyle = m.accent2;
+            screenCtx.font = '500 24px Inter, sans-serif';
+            screenCtx.fillText(m.cardTitle, 42, 745);
+
+            screenCtx.fillStyle = 'rgba(255,255,255,0.12)';
+            roundedRectPath(screenCtx, 42, 795, w - 84, 86, 22);
+            screenCtx.fill();
+
+            screenCtx.fillStyle = '#ffffff';
+            screenCtx.font = '700 23px Inter, sans-serif';
+            screenCtx.fillText(m.metric, 72, 846);
+
+            screenCtx.fillStyle = 'rgba(255,255,255,0.5)';
+            roundedRectPath(screenCtx, w / 2 - 80, h - 38, 160, 8, 4);
+            screenCtx.fill();
+
+            if (screenTexture) screenTexture.needsUpdate = true;
+        }
+
+        function createCardTexture(label, accentHex) {
+            const c = document.createElement('canvas');
+            c.width = 256;
+            c.height = 340;
+            const ctx = c.getContext('2d');
+            const g = ctx.createLinearGradient(0, 0, 256, 340);
+            g.addColorStop(0, accentHex + 'aa');
+            g.addColorStop(1, '#12121a');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, 256, 340);
+
+            ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(10, 10, 236, 320);
+
+            ctx.fillStyle = 'rgba(255,255,255,0.92)';
+            ctx.font = '700 26px Inter, sans-serif';
+            ctx.fillText(label, 28, 290);
+            return new THREE.CanvasTexture(c);
+        }
+
+        function initThree() {
+            const canvas = document.getElementById('three-canvas');
+            const container = canvas.parentElement;
+
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 100);
+            camera.position.set(0, 0, 8.2);
+
+            renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setSize(container.clientWidth, container.clientHeight);
+
+            const ambient = new THREE.AmbientLight(0xffffff, 0.55);
+            scene.add(ambient);
+
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.4);
+            keyLight.position.set(5, 6, 7);
+            scene.add(keyLight);
+
+            accentLight = new THREE.PointLight(0xff4d6d, 3.2, 20);
+            accentLight.position.set(4, 2, 4);
+            scene.add(accentLight);
+
+            rimLight = new THREE.PointLight(0xff9ebb, 2.2, 18);
+            rimLight.position.set(-4, -2, 3);
+            scene.add(rimLight);
+
+            phoneGroup = new THREE.Group();
+            phoneGroup.position.set(window.innerWidth >= 1024 ? 1.85 : 0, 0, 0);
+            scene.add(phoneGroup);
+
+            const bodyGeo = new THREE.BoxGeometry(2.15, 4.35, 0.22);
+            const bodyMat = new THREE.MeshStandardMaterial({
+                color: 0x1a1a22,
+                metalness: 0.92,
+                roughness: 0.18
+            });
+            const phoneBody = new THREE.Mesh(bodyGeo, bodyMat);
+            phoneGroup.add(phoneBody);
+
+            const bezelGeo = new THREE.BoxGeometry(2.2, 4.4, 0.14);
+            const bezelMat = new THREE.MeshStandardMaterial({
+                color: 0xd1d5db,
+                metalness: 0.96,
+                roughness: 0.12
+            });
+            const bezel = new THREE.Mesh(bezelGeo, bezelMat);
+            phoneGroup.add(bezel);
+
+            screenCanvas = document.createElement('canvas');
+            screenCanvas.width = 512;
+            screenCanvas.height = 1024;
+            screenCtx = screenCanvas.getContext('2d');
+            screenTexture = new THREE.CanvasTexture(screenCanvas);
+            drawPhoneScreen(activeMode);
+
+            const screenGeo = new THREE.PlaneGeometry(1.98, 4.14);
+            const screenMat = new THREE.MeshBasicMaterial({ map: screenTexture });
+            const screenMesh = new THREE.Mesh(screenGeo, screenMat);
+            screenMesh.position.z = 0.115;
+            phoneGroup.add(screenMesh);
+
+            const ringGeo1 = new THREE.TorusGeometry(2.75, 0.045, 24, 100);
+            const ringMat1 = new THREE.MeshBasicMaterial({ color: 0xff4d6d, transparent: true, opacity: 0.85 });
+            ringLight1 = new THREE.Mesh(ringGeo1, ringMat1);
+            ringLight1.rotation.set(Math.PI / 2.6, 0.3, 0);
+            phoneGroup.add(ringLight1);
+
+            const ringGeo2 = new THREE.TorusGeometry(3.35, 0.028, 24, 100);
+            const ringMat2 = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35 });
+            ringLight2 = new THREE.Mesh(ringGeo2, ringMat2);
+            ringLight2.rotation.set(-Math.PI / 2.8, -0.45, 0.2);
+            phoneGroup.add(ringLight2);
+
+            const cardSpecs = [
+                { label: 'REELS', angle: 0.2, y: 1.25, radius: 3.1, color: '#ff4d6d' },
+                { label: 'FEED', angle: 2.3, y: -0.9, radius: 3.0, color: '#e8c39e' },
+                { label: 'UGC', angle: 4.3, y: 0.4, radius: 3.25, color: '#38bdf8' }
+            ];
+
+            cardSpecs.forEach(spec => {
+                const cGeo = new THREE.PlaneGeometry(0.95, 1.28);
+                const cMat = new THREE.MeshBasicMaterial({
+                    map: createCardTexture(spec.label, spec.color),
+                    side: THREE.DoubleSide,
+                    transparent: true,
+                    opacity: 0.92
+                });
+                const mesh = new THREE.Mesh(cGeo, cMat);
+                mesh.userData = spec;
+                phoneGroup.add(mesh);
+                orbitCards.push(mesh);
+            });
+
+            const pCount = 140;
+            const pPos = new Float32Array(pCount * 3);
+            for (let i = 0; i < pCount; i++) {
+                pPos[i * 3] = (Math.random() - 0.5) * 14;
+                pPos[i * 3 + 1] = (Math.random() - 0.5) * 9;
+                pPos[i * 3 + 2] = (Math.random() - 0.5) * 8;
+            }
+            const pGeo = new THREE.BufferGeometry();
+            pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+            const pMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.045, transparent: true, opacity: 0.55 });
+            particlesMesh = new THREE.Points(pGeo, pMat);
+            scene.add(particlesMesh);
+
+            canvas.addEventListener('pointerdown', e => {
+                isDragging3D = true;
+                prevX = e.clientX;
+                prevY = e.clientY;
+            });
+            window.addEventListener('pointerup', () => isDragging3D = false);
+            window.addEventListener('pointermove', e => {
+                mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+                mouseY = (e.clientY / window.innerHeight) * 2 - 1;
+                if (!isDragging3D) return;
+                targetRotY += (e.clientX - prevX) * 0.008;
+                targetRotX = Math.max(-0.6, Math.min(0.6, targetRotX + (e.clientY - prevY) * 0.006));
+                prevX = e.clientX;
+                prevY = e.clientY;
+            });
+
+            window.addEventListener('resize', () => {
+                const w = container.clientWidth;
+                const h = container.clientHeight;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+                phoneGroup.position.x = window.innerWidth >= 1024 ? 1.85 : 0;
+            });
+
+            animate();
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const t = performance.now() * 0.001;
+
+            if (!isDragging3D) {
+                targetRotY += (mouseX * 0.25 - 0.35 - targetRotY) * 0.015;
+                targetRotX += (mouseY * 0.14 + 0.06 - targetRotX) * 0.015;
+            }
+
+            currentRotY += (targetRotY - currentRotY) * 0.08;
+            currentRotX += (targetRotX - currentRotX) * 0.08;
+
+            phoneGroup.rotation.y = currentRotY + Math.sin(t * 0.6) * 0.08;
+            phoneGroup.rotation.x = currentRotX + Math.cos(t * 0.45) * 0.04;
+            phoneGroup.position.y = Math.sin(t * 1.1) * 0.16;
+
+            ringLight1.rotation.z = t * 0.25;
+            ringLight2.rotation.z = -t * 0.18;
+
+            orbitCards.forEach((card, i) => {
+                const s = card.userData;
+                const a = s.angle + t * 0.32;
+                card.position.x = Math.cos(a) * s.radius;
+                card.position.z = Math.sin(a) * s.radius;
+                card.position.y = s.y + Math.sin(t * 1.4 + i) * 0.2;
+                card.rotation.y = -a + Math.PI / 2;
+            });
+
+            particlesMesh.rotation.y = t * 0.03;
+            renderer.render(scene, camera);
+        }
+
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const key = btn.dataset.mode;
+                activeMode = key;
+                const m = MODES[key];
+
+                document.querySelectorAll('.mode-btn').forEach(b => {
+                    b.className = 'mode-btn px-4 py-2 rounded-full text-[11px] font-medium uppercase tracking-wider transition-all duration-300 text-white/60 hover:text-white';
+                });
+                btn.className = 'mode-btn px-4 py-2 rounded-full text-[11px] font-semibold uppercase tracking-wider transition-all duration-300';
+                btn.style.background = m.accent;
+                btn.style.color = key === 'reels' ? '#ffffff' : '#070709';
+                btn.style.boxShadow = `0 0 22px ${m.accent}77`;
+
+                document.getElementById('nav-dot').style.background = m.accent;
+                document.getElementById('nav-dot').style.boxShadow = `0 0 16px ${m.accent}`;
+                document.getElementById('hero-pill-dot').style.background = m.accent;
+                document.getElementById('hero-gradient-text').style.backgroundImage = `linear-gradient(90deg, ${m.accent}, ${m.accent2})`;
+                document.getElementById('hero-subtitle').textContent = m.subtitle;
+                document.getElementById('ambient-glow-1').style.background = `radial-gradient(circle, ${m.accent} 0%, transparent 70%)`;
+                document.getElementById('ambient-glow-2').style.background = `radial-gradient(circle, ${m.accent} 0%, transparent 70%)`;
+
+                ringLight1.material.color.setHex(m.hex);
+                accentLight.color.setHex(m.hex);
+                drawPhoneScreen(key);
+            });
+        });
+
+        const projects = [
+            {
+                category: 'UGC · Skincare',
+                title: 'Aura Botanicals',
+                result: '+120k alcance',
+                img: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=900&q=85',
+                gallery: [
+                    'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=600&q=80',
+                    'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=600&q=80'
+                ],
+                description: 'Producción de Reels orgánicos y cápsula de fotografía minimalista enfocada en rutinas reales de cuidado facial y alto rendimiento en Meta Ads.',
+                metrics: [
+                    { label: 'Alcance', value: '+120k' },
+                    { label: 'Engagement', value: '5.4%' },
+                    { label: 'Conversión', value: '3.4x ROAS' }
+                ]
+            },
+            {
+                category: 'CM · Café Aesthetic',
+                title: 'Molienda Café',
+                result: '+140% local',
+                img: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=85',
+                gallery: [
+                    'https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=600&q=80',
+                    'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=600&q=80'
+                ],
+                description: 'Gestión mensual integral para cafetería de especialidad: curaduría de feed cálido, historias diarias e interacción orgánica con la comunidad.',
+                metrics: [
+                    { label: 'Alcance local', value: '+140%' },
+                    { label: 'Engagement', value: '4.9%' },
+                    { label: 'Conversión', value: '+2.4k seg.' }
+                ]
+            },
+            {
+                category: 'Editorial · Fashion',
+                title: 'Casa Lino',
+                result: '5.8% eng.',
+                img: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=85',
+                gallery: [
+                    'https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=600&q=80',
+                    'https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=600&q=80'
+                ],
+                description: 'Dirección de arte y producción fotográfica de temporada con luz natural, texturas suaves y coherencia visual para feed y e-commerce.',
+                metrics: [
+                    { label: 'Alcance', value: '+92k' },
+                    { label: 'Engagement', value: '5.8%' },
+                    { label: 'Conversión', value: '+41% ventas' }
+                ]
+            },
+            {
+                category: 'Studio · Grabación',
+                title: 'Nexo Studio',
+                result: '62% retención',
+                img: 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=900&q=85',
+                gallery: [
+                    'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=600&q=80',
+                    'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=600&q=80'
+                ],
+                description: 'Serie de videos verticales de alto impacto para estudio creativo y lanzamiento de producto tecnológico con edición rítmica.',
+                metrics: [
+                    { label: 'Alcance', value: '+210k' },
+                    { label: 'Engagement', value: '6.2%' },
+                    { label: 'Conversión', value: '+68% CTR' }
+                ]
+            },
+            {
+                category: 'Fotografía Creativa',
+                title: 'Atelier Luz',
+                result: '+18 leads/mes',
+                img: 'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=900&q=85',
+                gallery: [
+                    'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=600&q=80',
+                    'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=600&q=80'
+                ],
+                description: 'Estrategia visual y sesiones editoriales pensadas para posicionar una marca personal y multiplicar las consultas calificadas.',
+                metrics: [
+                    { label: 'Alcance', value: '+76k' },
+                    { label: 'Engagement', value: '5.1%' },
+                    { label: 'Conversión', value: '+18 leads' }
+                ]
+            }
+        ];
+
+        const strip = document.getElementById('projects-strip');
+        let isStripDown = false, startX = 0, scrollLeft = 0, stripDragged = false;
+
+        projects.forEach(p => {
+            const card = document.createElement('article');
+            card.className = 'tilt-card shrink-0 w-[82vw] sm:w-[360px] md:w-[410px] rounded-3xl bg-[#0f0f15] border border-white/[0.08] overflow-hidden cursor-pointer flex flex-col';
+            card.innerHTML = `
+                <div class="relative h-72 sm:h-80 overflow-hidden">
+                    <img src="${p.img}" onerror="this.src='https://placehold.co/600x700/14141c/ffffff?text=${encodeURIComponent(p.title)}'" alt="${p.title}" class="card-img w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#0f0f15] via-transparent to-transparent"></div>
+                    <span class="absolute top-4 left-4 px-3 py-1 rounded-full glass text-[10px] uppercase tracking-[0.18em] font-medium">${p.category}</span>
+                </div>
+                <div class="p-6 flex items-end justify-between gap-4">
+                    <div>
+                        <h3 class="font-display text-2xl font-bold text-white">${p.title}</h3>
+                        <p class="text-xs text-white/55 mt-1">${p.result}</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-full glass flex items-center justify-center text-white shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" /></svg>
+                    </div>
+                </div>
+            `;
+
+            card.addEventListener('mousemove', e => {
+                const r = card.getBoundingClientRect();
+                const x = (e.clientX - r.left) / r.width - 0.5;
+                const y = (e.clientY - r.top) / r.height - 0.5;
+                card.style.transform = `perspective(900px) rotateY(${x * 12}deg) rotateX(${-y * 12}deg) translateY(-4px)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(900px) rotateY(0deg) rotateX(0deg) translateY(0px)';
+            });
+            card.addEventListener('click', () => {
+                if (!stripDragged) openProjectModal(p);
+            });
+            strip.appendChild(card);
+        });
+
+        strip.addEventListener('mousedown', e => {
+            isStripDown = true;
+            stripDragged = false;
+            startX = e.pageX - strip.offsetLeft;
+            scrollLeft = strip.scrollLeft;
+        });
+        window.addEventListener('mouseup', () => isStripDown = false);
+        strip.addEventListener('mousemove', e => {
+            if (!isStripDown) return;
+            e.preventDefault();
+            const walk = (e.pageX - strip.offsetLeft - startX) * 1.4;
+            if (Math.abs(walk) > 6) stripDragged = true;
+            strip.scrollLeft = scrollLeft - walk;
+        });
+        strip.addEventListener('wheel', e => {
+            if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                e.preventDefault();
+                strip.scrollLeft += e.deltaY * 1.2;
+            }
+        }, { passive: false });
+
+        function openProjectModal(p) {
+            document.getElementById('modal-img').src = p.img;
+            document.getElementById('modal-category').textContent = p.category;
+            document.getElementById('modal-title').textContent = p.title;
+            document.getElementById('modal-description').textContent = p.description;
+            document.getElementById('modal-metrics').innerHTML = p.metrics
+                .map(m => `<div class="rounded-2xl bg-white/[0.04] border border-white/10 p-3.5 text-center"><p class="font-display font-bold text-lg sm:text-xl text-white">${m.value}</p><p class="text-[10px] uppercase tracking-wider text-white/45 mt-0.5">${m.label}</p></div>`)
+                .join('');
+            document.getElementById('modal-gallery').innerHTML = p.gallery
+                .map(url => `<img src="${url}" onerror="this.src='https://placehold.co/400x300/14141c/fff?text=Studio'" class="w-full h-36 sm:h-44 object-cover rounded-2xl border border-white/10" alt="">`)
+                .join('');
+            document.getElementById('modal-cta-btn').onclick = () => {
+                closeProjectModal();
+                openContactModal();
+            };
+            const modal = document.getElementById('project-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeProjectModal() {
+            const modal = document.getElementById('project-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openContactModal() {
+            const modal = document.getElementById('contact-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeContactModal() {
+            const modal = document.getElementById('contact-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+            menu.classList.toggle('flex');
+        }
+
+        function copyEmail() {
+            const input = document.createElement('input');
+            input.value = 'hola@sofiavaldes.com';
+            document.body.appendChild(input);
+            input.select();
+            document.execCommand('copy');
+            document.body.removeChild(input);
+
+            const toast = document.getElementById('toast');
+            toast.style.opacity = '1';
+            toast.style.transform = 'translate(-50%, 0)';
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translate(-50%, 16px)';
+            }, 2400);
+        }
+
+        document.getElementById('project-modal').addEventListener('click', e => {
+            if (e.target.id === 'project-modal') closeProjectModal();
+        });
+        document.getElementById('contact-modal').addEventListener('click', e => {
+            if (e.target.id === 'contact-modal') closeContactModal();
+        });
+
+        window.onload = initThree;
+    </script>
+</body>
+</html>
