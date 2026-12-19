@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sofía Valdés — Kinetic Portfolio | CM &amp; Content Creator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c0c0f;
+      --surface: #141419;
+      --surface-elevated: #1c1c24;
+      --text: #f5f2ed;
+      --muted: #9e9a93;
+      --accent: #e87a5d;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 76px;
+      padding: 0 clamp(20px, 4vw, 56px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    .topbar a,
+    .topbar button {
+      pointer-events: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-name {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-role {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      opacity: 0.85;
+      transition: opacity 0.2s ease, color 0.2s ease;
+      padding: 8px 4px;
+    }
+
+    .nav-btn:hover,
+    .nav-btn:focus-visible {
+      opacity: 1;
+      color: var(--accent);
+      outline: none;
+    }
+
+    .nav-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+      border-radius: 4px;
+    }
+
+    .kinetic-stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: pan-y;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .kinetic-stage:active {
+      cursor: grabbing;
+    }
+
+    .kinetic-stage canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .fallback-rail {
+      display: none;
+      position: fixed;
+      inset: 0;
+      align-items: center;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      gap: 24px;
+      padding: 0 12vw;
+      background: var(--bg);
+      z-index: 10;
+    }
+
+    .fallback-rail.active {
+      display: flex;
+    }
+
+    .fallback-card {
+      flex: 0 0 min(78vw, 720px);
+      aspect-ratio: 16 / 9;
+      scroll-snap-align: center;
+      position: relative;
+      border: none;
+      background: var(--surface);
+      padding: 0;
+      cursor: pointer;
+      overflow: hidden;
+      border-radius: 6px;
+    }
+
+    .fallback-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .fallback-card:hover img {
+      transform: scale(1.03);
+    }
+
+    .fallback-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+
+    .hud-bottom {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 0 clamp(20px, 4vw, 56px) clamp(20px, 3.5vh, 36px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .active-meta {
+      max-width: 460px;
+    }
+
+    .active-index {
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .active-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.35rem, 2.4vw, 2.1rem);
+      font-weight: 500;
+      line-height: 1.15;
+      color: var(--text);
+    }
+
+    .active-category {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .rail-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      pointer-events: auto;
+    }
+
+    .ctrl-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(20, 20, 25, 0.7);
+      backdrop-filter: blur(8px);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .ctrl-btn:hover,
+    .ctrl-btn:focus-visible {
+      border-color: var(--accent);
+      color: var(--accent);
+      outline: none;
+    }
+
+    .drag-hint {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-right: 8px;
+    }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 7, 0.78);
+      backdrop-filter: blur(12px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 920px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      position: relative;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(12, 12, 15, 0.8);
+      color: var(--text);
+      font-size: 1.25rem;
+      cursor: pointer;
+      z-index: 5;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover,
+    .modal-close:focus-visible {
+      border-color: var(--accent);
+      color: var(--accent);
+      outline: none;
+    }
+
+    .modal-hero {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+      background: #1a1a22;
+    }
+
+    .modal-body {
+      padding: clamp(24px, 4vw, 40px);
+    }
+
+    .modal-kicker {
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+
+    .modal-desc {
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 0.96rem;
+      margin-bottom: 28px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 16px;
+      padding: 20px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .metric-val {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .metric-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      font-size: 0.74rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .modal-nav {
+      display: flex;
+      gap: 10px;
+    }
+
+    .text-btn {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .text-btn:hover,
+    .text-btn:focus-visible {
+      border-color: var(--accent);
+      color: var(--accent);
+      outline: none;
+    }
+
+    .text-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0c0c0f;
+      font-weight: 600;
+    }
+
+    .services-list {
+      display: grid;
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .service-item {
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .service-item h3 {
+      font-size: 1rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .service-item p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 720px) {
+      .drag-hint {
+        display: none;
+      }
+      .brand-role {
+        display: none;
+      }
+      .nav-actions {
+        gap: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="#" class="brand" aria-label="Sofía Valdés Inicio">
+      <span class="brand-name">Sofía Valdés</span>
+      <span class="brand-role">CM &amp; Content Creator</span>
+    </a>
+    <nav class="nav-actions" aria-label="Navegación principal">
+      <button type="button" class="nav-btn" id="openServices">Servicios</button>
+      <button type="button" class="nav-btn" id="openContact">Contacto</button>
+    </nav>
+  </header>
+
+  <main>
+    <div id="kineticStage" class="kinetic-stage" role="region" aria-label="Galería interactiva Kinetic Portfolio" tabindex="0"></div>
+    <div id="fallbackRail" class="fallback-rail" role="region" aria-label="Galería horizontal de proyectos"></div>
+  </main>
+
+  <footer class="hud-bottom">
+    <div class="active-meta" aria-live="polite">
+      <div class="active-index" id="activeIndex">01 / 07</div>
+      <h1 class="active-title" id="activeTitle">Aurea Skincare</h1>
+      <p class="active-category" id="activeCategory">Dirección de Feed &amp; UGC · 2026</p>
+    </div>
+    <div class="rail-controls">
+      <span class="drag-hint">Arrastrá o usá ← →</span>
+      <button type="button" class="ctrl-btn" id="prevBtn" aria-label="Proyecto anterior">←</button>
+      <button type="button" class="ctrl-btn" id="nextBtn" aria-label="Siguiente proyecto">→</button>
+    </div>
+  </footer>
+
+  <div class="backdrop" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <button type="button" class="modal-close" data-close="projectModal" aria-label="Cerrar proyecto">×</button>
+      <img src="" alt="" class="modal-hero" id="modalImg" />
+      <div class="modal-body">
+        <div class="modal-kicker" id="modalCategory"></div>
+        <h2 class="modal-title" id="modalTitle"></h2>
+        <p class="modal-desc" id="modalDesc"></p>
+        <div class="metrics-grid" id="modalMetrics"></div>
+        <div class="modal-footer">
+          <div class="pill-list" id="modalDeliverables"></div>
+          <div class="modal-nav">
+            <button type="button" class="text-btn" id="modalPrev">Anterior</button>
+            <button type="button" class="text-btn" id="modalNext">Siguiente</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="backdrop" id="servicesModal" role="dialog" aria-modal="true" aria-labelledby="servicesTitle">
+    <div class="modal" style="max-width: 640px;">
+      <button type="button" class="modal-close" data-close="servicesModal" aria-label="Cerrar servicios">×</button>
+      <div class="modal-body">
+        <div class="modal-kicker">Servicios</div>
+        <h2 class="modal-title" id="servicesTitle">Qué hago para tu marca</h2>
+        <div class="services-list">
+          <div class="service-item">
+            <h3>Community Management &amp; Estrategia</h3>
+            <p>Calendario editorial, redacción de copies, gestión de comunidad y reportes mensuales orientados a conversión.</p>
+          </div>
+          <div class="service-item">
+            <h3>Producción de Reels &amp; UGC</h3>
+            <p>Guiones, rodaje vertical en alta definición, edición dinámica y piezas listas para pauta en Instagram y TikTok.</p>
+          </div>
+          <div class="service-item">
+            <h3>Dirección de Arte &amp; Fotografía</h3>
+            <p>Sesiones de producto y lifestyle para unificar la estética visual del feed, lanzamientos y catálogos digitales.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="backdrop" id="contactModal" role="dialog" aria-modal="true" aria-labelledby="contactTitle">
+    <div class="modal" style="max-width: 520px;">
+      <button type="button" class="modal-close" data-close="contactModal" aria-label="Cerrar contacto">×</button>
+      <div class="modal-body">
+        <div class="modal-kicker">Contacto</div>
+        <h2 class="modal-title" id="contactTitle">Trabajemos juntos</h2>
+        <p class="modal-desc">Disponible para lanzamientos, producción de contenido mensual y dirección creativa en Buenos Aires y remoto.</p>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <button type="button" class="text-btn primary" id="copyEmail">Copiar hola@sofiavaldes.com</button>
+          <a href="https://wa.me/5491100000000" target="_blank" rel="noopener" class="text-btn" style="text-align:center; text-decoration:none;">Escribir por WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Email copiado al portapapeles</div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    const projects = [
+      {
+        title: 'Aurea Skincare',
+        category: 'Dirección de Feed & UGC · 2026',
+        image: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=1400&q=85',
+        description: 'Rediseño integral del feed, producción de 18 piezas UGC para lanzamiento y estrategia de Reels enfocada en rutinas minimalistas de cuidado facial.',
+        metrics: [
+          { val: '+184%', label: 'Alcance orgánico' },
+          { val: '4.8%', label: 'Engagement promedio' },
+          { val: '1.2M', label: 'Vistas en Reels' }
+        ],
+        deliverables: ['Estrategia mensual', '12 Reels UGC', 'Fotografía editorial']
+      },
+      {
+        title: 'Café Bruma',
+        category: 'Community Management · 2026',
+        image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1400&q=85',
+        description: 'Cobertura en local, narrativas sensoriales para Stories y campañas de fidelización para cafetería de especialidad.',
+        metrics: [
+          { val: '+92%', label: 'Interacciones en Stories' },
+          { val: '3.4x', label: 'Consultas de reservas' },
+          { val: '+6.2K', label: 'Seguidores nuevos' }
+        ],
+        deliverables: ['Calendario editorial', 'Cobertura mensual', 'Gestión de comunidad']
+      },
+      {
+        title: 'Vela Studio',
+        category: 'Fotografía & Lanzamiento · 2025',
+        image: 'https://images.unsplash.com/photo-1603006905003-be475563bc59?auto=format&fit=crop&w=1400&q=85',
+        description: 'Campaña visual para línea de aromas de autor con luz cálida, estética cinematográfica y guiones para pauta digital.',
+        metrics: [
+          { val: '5.1x', label: 'ROAS en Meta Ads' },
+          { val: '240K', label: 'Impresiones' },
+          { val: '+41%', label: 'Tasa de clics' }
+        ],
+        deliverables: ['Dirección de arte', 'Set de 30 fotos', 'Piezas para Ads']
+      },
+      {
+        title: 'Nómada Moda',
+        category: 'Reels & TikTok · 2025',
+        image: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1400&q=85',
+        description: 'Producción ágil de cápsulas de temporada con foco en ritmo, transiciones limpias y lookbooks urbanos.',
+        metrics: [
+          { val: '2.4M', label: 'Reproducciones' },
+          { val: '+128%', label: 'Tráfico a tienda' },
+          { val: '6.2%', label: 'Guardados por post' }
+        ],
+        deliverables: ['16 Videos cortos', 'Lookbook digital', 'Copywriting']
+      },
+      {
+        title: 'Cerámica Sol',
+        category: 'Branding Visual · 2025',
+        image: 'https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=1400&q=85',
+        description: 'Documentación de proceso artesanal en taller, paleta editorial tierra y comunicación cercana para venta directa.',
+        metrics: [
+          { val: '100%', label: 'Stock agotado' },
+          { val: '+74%', label: 'Mensajes directos' },
+          { val: '38K', label: 'Guardados totales' }
+        ],
+        deliverables: ['Identidad en redes', 'Fotografía de taller', 'Historias destacadas']
+      },
+      {
+        title: 'Botánica Lab',
+        category: 'UGC & Performance · 2026',
+        image: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=1400&q=85',
+        description: 'Serie de reseñas nativas y comparativas educativas diseñadas para aumentar la retención en los primeros 3 segundos.',
+        metrics: [
+          { val: '-32%', label: 'Costo por adquisición' },
+          { val: '68%', label: 'Retención 3 seg.' },
+          { val: '+210%', label: 'Ventas web' }
+        ],
+        deliverables: ['Guiones de conversión', 'Videos UGC', 'Testing creativo']
+      },
+      {
+        title: 'Hotel Mirador',
+        category: 'Hospitality Content · 2026',
+        image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1400&q=85',
+        description: 'Producción editorial de estadías, atardeceres y gastronomía para posicionar reservas directas durante temporada alta.',
+        metrics: [
+          { val: '+145%', label: 'Reservas directas' },
+          { val: '910K', label: 'Alcance regional' },
+          { val: '5.4%', label: 'Engagement' }
+        ],
+        deliverables: ['Pack de estadía', 'Reels cinematográficos', 'Banco fotográfico']
+      }
+    ];
+
+    const stage = document.getElementById('kineticStage');
+    const fallbackRail = document.getElementById('fallbackRail');
+    const activeIndexEl = document.getElementById('activeIndex');
+    const activeTitleEl = document.getElementById('activeTitle');
+    const activeCategoryEl = document.getElementById('activeCategory');
+
+    const projectModal = document.getElementById('projectModal');
+    const servicesModal = document.getElementById('servicesModal');
+    const contactModal = document.getElementById('contactModal');
+    const toastEl = document.getElementById('toast');
+
+    let currentModalIdx = 0;
+
+    function mod(n, m) {
+      return ((n % m) + m) % m;
+    }
+
+    function updateHUD(index) {
+      const i = mod(Math.round(index), projects.length);
+      const p = projects[i];
+      activeIndexEl.textContent = `${String(i + 1).padStart(2, '0')} / ${String(projects.length).padStart(2, '0')}`;
+      activeTitleEl.textContent = p.title;
+      activeCategoryEl.textContent = p.category;
+    }
+
+    function openProjectModal(index) {
+      currentModalIdx = mod(index, projects.length);
+      const p = projects[currentModalIdx];
+      document.getElementById('modalImg').src = p.image;
+      document.getElementById('modalImg').alt = p.title;
+      document.getElementById('modalCategory').textContent = p.category;
+      document.getElementById('modalTitle').textContent = p.title;
+      document.getElementById('modalDesc').textContent = p.description;
+      document.getElementById('modalMetrics').innerHTML = p.metrics
+        .map(m => `<div><div class="metric-val">${m.val}</div><div class="metric-label">${m.label}</div></div>`)
+        .join('');
+      document.getElementById('modalDeliverables').innerHTML = p.deliverables
+        .map(d => `<span class="pill">${d}</span>`)
+        .join('');
+      projectModal.classList.add('open');
+    }
+
+    function closeAllModals() {
+      projectModal.classList.remove('open');
+      servicesModal.classList.remove('open');
+      contactModal.classList.remove('open');
+    }
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById(btn.dataset.close).classList.remove('open');
+      });
+    });
+
+    [projectModal, servicesModal, contactModal].forEach(backdrop => {
+      backdrop.addEventListener('click', e => {
+        if (e.target === backdrop) backdrop.classList.remove('open');
+      });
+    });
+
+    document.getElementById('openServices').addEventListener('click', () => servicesModal.classList.add('open'));
+    document.getElementById('openContact').addEventListener('click', () => contactModal.classList.add('open'));
+
+    document.getElementById('modalPrev').addEventListener('click', () => openProjectModal(currentModalIdx - 1));
+    document.getElementById('modalNext').addEventListener('click', () => openProjectModal(currentModalIdx + 1));
+
+    document.getElementById('copyEmail').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText('hola@sofiavaldes.com');
+      } catch (_) {}
+      toastEl.classList.add('show');
+      setTimeout(() => toastEl.classList.remove('show'), 2200);
+    });
+
+    function initFallback() {
+      stage.style.display = 'none';
+      fallbackRail.classList.add('active');
+      fallbackRail.innerHTML = projects
+        .map((p, idx) => `
+          <button type="button" class="fallback-card" data-idx="${idx}" aria-label="Abrir proyecto ${p.title}">
+            <img src="${p.image}" alt="${p.title}" loading="lazy" />
+          </button>
+        `)
+        .join('');
+
+      fallbackRail.querySelectorAll('.fallback-card').forEach(btn => {
+        btn.addEventListener('click', () => openProjectModal(Number(btn.dataset.idx)));
+      });
+
+      const scrollByCard = dir => {
+        const card = fallbackRail.querySelector('.fallback-card');
+        const step = card ? card.offsetWidth + 24 : window.innerWidth * 0.7;
+        fallbackRail.scrollBy({ left: dir * step, behavior: 'smooth' });
+      };
+
+      document.getElementById('prevBtn').addEventListener('click', () => scrollByCard(-1));
+      document.getElementById('nextBtn').addEventListener('click', () => scrollByCard(1));
+
+      fallbackRail.addEventListener('scroll', () => {
+        const card = fallbackRail.querySelector('.fallback-card');
+        if (!card) return;
+        const idx = Math.round(fallbackRail.scrollLeft / (card.offsetWidth + 24));
+        updateHUD(idx);
+      });
+
+      window.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeAllModals();
+        else if (e.key === 'ArrowLeft') scrollByCard(-1);
+        else if (e.key === 'ArrowRight') scrollByCard(1);
+      });
+
+      updateHUD(0);
+    }
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let renderer;
+
+    try {
+      if (!prefersReduced) {
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      }
+    } catch (_) {
+      renderer = null;
+    }
+
+    if (!renderer) {
+      initFallback();
+    } else {
+      const N = projects.length;
+      const HALF_W = 1.5;
+      const HALF_H = 0.84375;
+      const SPACING = 3.35;
+      const SEG_X = 26;
+      const SEG_Y = 20;
+      const CAM_Z = 4.3;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.z = CAM_Z;
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      stage.appendChild(renderer.domElement);
+
+      const group = new THREE.Group();
+      scene.add(group);
+
+      const loader = new THREE.TextureLoader();
+      loader.setCrossOrigin('anonymous');
+
+      const meshes = [];
+      const basePositions = [];
+      const targetAspect = HALF_W / HALF_H;
+
+      function applyCoverCrop(texture) {
+        const img = texture.image;
+        if (!img || !img.width || !img.height) return;
+        const imgAspect = img.width / img.height;
+        if (imgAspect > targetAspect) {
+          const rx = targetAspect / imgAspect;
+          texture.repeat.set(rx, 1);
+          texture.offset.set((1 - rx) * 0.5, 0);
+        } else {
+          const ry = imgAspect / targetAspect;
+          texture.repeat.set(1, ry);
+          texture.offset.set(0, (1 - ry) * 0.5);
+        }
+        texture.needsUpdate = true;
+      }
+
+      projects.forEach((p, idx) => {
+        const geo = new THREE.PlaneGeometry(HALF_W * 2, HALF_H * 2, SEG_X, SEG_Y);
+        basePositions.push(new Float32Array(geo.attributes.position.array));
+
+        const tex = loader.load(p.image, t => {
+          t.colorSpace = THREE.SRGBColorSpace;
+          t.minFilter = THREE.LinearFilter;
+          applyCoverCrop(t);
+        });
+
+        const mat = new THREE.MeshBasicMaterial({
+          map: tex,
+          side: THREE.DoubleSide
+        });
+
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.userData.index = idx;
+        group.add(mesh);
+        meshes.push(mesh);
+      });
+
+      function updateScale() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+        const s = Math.min(1, Math.max(0.55, w / 920));
+        group.scale.setScalar(s);
+      }
+
+      updateScale();
+      window.addEventListener('resize', updateScale);
+
+      let target = 0;
+      let current = 0;
+      let lastCurrent = 0;
+      let lastHUD = -1;
+      let dragging = false;
+      let pointerId = null;
+      let startX = 0;
+      let startTarget = 0;
+      let movedDist = 0;
+
+      const raycaster = new THREE.Raycaster();
+      const pointerNDC = new THREE.Vector2();
+
+      stage.addEventListener('pointerdown', e => {
+        dragging = true;
+        pointerId = e.pointerId;
+        startX = e.clientX;
+        startTarget = target;
+        movedDist = 0;
+        stage.setPointerCapture(pointerId);
+      });
+
+      stage.addEventListener('pointermove', e => {
+        if (!dragging || e.pointerId !== pointerId) return;
+        const dx = e.clientX - startX;
+        movedDist = Math.max(movedDist, Math.abs(dx));
+        target = startTarget - (dx / window.innerWidth) * 4.2;
+      });
+
+      stage.addEventListener('pointerup', e => {
+        if (e.pointerId !== pointerId) return;
+        dragging = false;
+        if (movedDist < 8) {
+          const rect = renderer.domElement.getBoundingClientRect();
+          pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointerNDC, camera);
+          const hits = raycaster.intersectObjects(meshes, false);
+          if (hits.length > 0) {
+            openProjectModal(hits[0].object.userData.index);
+          }
+        }
+        pointerId = null;
+      });
+
+      stage.addEventListener('pointercancel', () => {
+        dragging = false;
+        pointerId = null;
+      });
+
+      window.addEventListener('wheel', e => {
+        if (projectModal.classList.contains('open') || servicesModal.classList.contains('open') || contactModal.classList.contains('open')) return;
+        const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        target += delta * 0.0022;
+      }, { passive: true });
+
+      document.getElementById('prevBtn').addEventListener('click', () => { target -= 1; });
+      document.getElementById('nextBtn').addEventListener('click', () => { target += 1; });
+
+      window.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          closeAllModals();
+        } else if (projectModal.classList.contains('open')) {
+          if (e.key === 'ArrowLeft') openProjectModal(currentModalIdx - 1);
+          if (e.key === 'ArrowRight') openProjectModal(currentModalIdx + 1);
+        } else {
+          if (e.key === 'ArrowLeft') target -= 1;
+          if (e.key === 'ArrowRight') target += 1;
+        }
+      });
+
+      let lastTime = performance.now();
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min(64, Math.max(1, now - lastTime));
+        lastTime = now;
+
+        const damp = 1 - Math.pow(0.88, dt / 16);
+        current += (target - current) * damp;
+        const velocity = (current - lastCurrent) / (dt / 16);
+        lastCurrent = current;
+
+        const hudIdx = mod(Math.round(current), N);
+        if (hudIdx !== lastHUD) {
+          lastHUD = hudIdx;
+          updateHUD(hudIdx);
+        }
+
+        const curl = THREE.MathUtils.clamp(velocity * 0.22, -0.32, 0.32);
+
+        for (let i = 0; i < N; i++) {
+          let offset = i - current;
+          offset = mod(offset + N / 2, N) - N / 2;
+          const centerX = offset * SPACING;
+
+          const mesh = meshes[i];
+          const geo = mesh.geometry;
+          const posAttr = geo.attributes.position;
+          const base = basePositions[i];
+
+          for (let v = 0; v < posAttr.count; v++) {
+            const bi = v * 3;
+            const lx = base[bi];
+            const ly = base[bi + 1];
+            const x = centerX + lx;
+            const z = -0.15 * x * x + Math.abs(lx) * curl * -0.18;
+            const y = ly + Math.sin(x * 0.65) * 0.14;
+            posAttr.setXYZ(v, x, y, z);
+          }
+          posAttr.needsUpdate = true;
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      updateHUD(0);
+      requestAnimationFrame(animate);
+    }
+  </script>
+</body>
+</html>
