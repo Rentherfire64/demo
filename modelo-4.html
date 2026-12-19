@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sofía Valdés · CM & Content Creator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Syne', 'Space Grotesk', 'sans-serif'],
+                        grotesk: ['Space Grotesk', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#070709',
+                        glass: 'rgba(255, 255, 255, 0.05)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+            background-color: #070709;
+            color: #f4f4f5;
+            overflow: hidden;
+            height: 100%;
+            width: 100%;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+        }
+        .glass-strong {
+            background: rgba(12, 12, 16, 0.88);
+            backdrop-filter: blur(26px);
+            -webkit-backdrop-filter: blur(26px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .noise-overlay {
+            background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 0);
+            background-size: 28px 28px;
+        }
+        #stage {
+            perspective: 1400px;
+            perspective-origin: 50% 48%;
+            transform-style: preserve-3d;
+            touch-action: none;
+        }
+        .curved-card {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            will-change: transform, opacity;
+            transform-style: preserve-3d;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            cursor: pointer;
+        }
+        .curved-card .card-inner {
+            transition: border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+        .curved-card.is-active .card-inner {
+            border-color: rgba(255, 255, 255, 0.38);
+            box-shadow: 0 30px 90px -20px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.08);
+        }
+        .curved-card img {
+            pointer-events: none;
+            transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), filter 0.45s ease;
+        }
+        .curved-card:not(.is-active) img {
+            filter: brightness(0.62) saturate(0.85);
+        }
+        .curved-card.is-active img {
+            filter: brightness(1) saturate(1.06);
+        }
+        .modal-backdrop {
+            background: rgba(5, 5, 8, 0.86);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(18px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .toast {
+            transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased">
+
+    <div class="fixed inset-0 pointer-events-none noise-overlay opacity-[0.22] z-0"></div>
+    <div id="ambient-glow" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[72vw] h-[56vh] rounded-full blur-[140px] opacity-20 pointer-events-none z-0 transition-colors duration-700" style="background: radial-gradient(circle, #ff5d73 0%, transparent 72%);"></div>
+
+    <header class="fixed top-0 left-0 right-0 z-40 px-5 sm:px-10 lg:px-12 py-5 flex items-center justify-between">
+        <a href="#" onclick="resetToFirst(event)" class="flex items-center gap-3 group">
+            <span class="w-2 h-2 rounded-full bg-white shadow-[0_0_12px_rgba(255,255,255,0.9)]"></span>
+            <span class="font-grotesk font-bold text-xs sm:text-sm tracking-[0.22em] uppercase text-white">Sofía Valdés</span>
+            <span class="hidden md:inline text-[10px] tracking-[0.18em] uppercase text-white/40 border-l border-white/15 pl-3">CM & Content Creator</span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-8 text-[11px] font-medium tracking-[0.24em] uppercase text-white/60">
+            <button onclick="resetToFirst()" class="text-white hover:text-white transition-colors">Work</button>
+            <button onclick="openDrawer('services-drawer')" class="hover:text-white transition-colors">Servicios</button>
+            <button onclick="openDrawer('contact-modal')" class="hover:text-white transition-colors">Contacto</button>
+        </nav>
+
+        <div class="flex items-center gap-3">
+            <span class="hidden lg:inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.22em] text-white/40 mr-2">
+                Deslizá o arrastrá
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+            </span>
+            <button onclick="openDrawer('contact-modal')" class="glass px-4 py-2 rounded-full text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] hover:bg-white hover:text-[#070709] transition-all duration-300">
+                Agenda 2026
+            </button>
+            <button onclick="openDrawer('mobile-nav')" class="md:hidden glass w-9 h-9 rounded-full flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 7.5h16.5M3.75 16.5h16.5"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <main class="relative w-full h-full flex flex-col justify-between z-10">
+        <div class="h-16"></div>
+
+        <div id="stage" class="relative flex-1 w-full overflow-hidden cursor-grab active:cursor-grabbing">
+            <div id="track" class="relative w-full h-full"></div>
+        </div>
+
+        <footer class="relative z-30 px-5 sm:px-10 lg:px-12 pb-6 sm:pb-8 pt-2">
+            <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div id="active-meta" class="text-center sm:text-left transition-all duration-300 min-w-[240px]">
+                    <div class="flex items-center justify-center sm:justify-start gap-2.5 text-[10px] uppercase tracking-[0.24em] text-white/45 mb-1">
+                        <span id="meta-index" class="font-grotesk text-white/80 font-semibold">01</span>
+                        <span class="w-5 h-[1px] bg-white/25"></span>
+                        <span id="meta-category">UGC · Skincare</span>
+                        <span class="text-white/25">•</span>
+                        <span id="meta-year">2026</span>
+                    </div>
+                    <h1 id="meta-title" class="font-display text-2xl sm:text-4xl font-bold tracking-tight text-white leading-none">Aura Botanicals</h1>
+                    <p id="meta-tagline" class="text-xs text-white/50 mt-1.5 max-w-sm">Reels de retención y dirección estética para lanzamiento facial.</p>
+                </div>
+
+                <div class="flex flex-col items-center sm:items-end gap-3 w-full sm:w-auto">
+                    <div class="flex items-center gap-3">
+                        <button onclick="stepCarousel(-1)" aria-label="Anterior" class="glass w-10 h-10 rounded-full flex items-center justify-center text-white/80 hover:bg-white hover:text-[#070709] transition-all">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+                        </button>
+                        <button onclick="openActiveProject()" class="glass px-5 py-2.5 rounded-full text-[11px] font-semibold uppercase tracking-[0.2em] hover:bg-white hover:text-[#070709] transition-all">
+                            Ver caso
+                        </button>
+                        <button onclick="stepCarousel(1)" aria-label="Siguiente" class="glass w-10 h-10 rounded-full flex items-center justify-center text-white/80 hover:bg-white hover:text-[#070709] transition-all">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                        </button>
+                    </div>
+                    <div class="w-48 sm:w-56 h-[2px] bg-white/10 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-white rounded-full transition-all duration-150" style="width: 11%;"></div>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-8 modal-backdrop">
+        <div class="animate-fade-up relative w-full max-w-4xl max-h-[90vh] overflow-y-auto no-scrollbar rounded-3xl glass-strong shadow-2xl">
+            <button onclick="closeDrawer('project-modal')" aria-label="Cerrar" class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full glass flex items-center justify-center text-white/80 hover:bg-white hover:text-[#070709] transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+
+            <div class="grid grid-cols-1 md:grid-cols-12">
+                <div class="md:col-span-6 relative min-h-[280px] sm:min-h-[380px] md:min-h-[520px] overflow-hidden bg-black">
+                    <img id="pm-img" src="" alt="" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#0c0c10] via-transparent to-transparent md:hidden"></div>
+                    <span id="pm-badge" class="absolute top-5 left-5 px-3.5 py-1 rounded-full glass text-[10px] uppercase tracking-[0.22em] font-semibold"></span>
+                </div>
+
+                <div class="md:col-span-6 p-6 sm:p-9 flex flex-col justify-between gap-6">
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-3 text-[11px] uppercase tracking-[0.2em] text-white/45">
+                            <span id="pm-client"></span>
+                            <span>•</span>
+                            <span id="pm-year"></span>
+                        </div>
+                        <h2 id="pm-title" class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white"></h2>
+                        <p id="pm-desc" class="text-sm text-white/65 leading-relaxed"></p>
+
+                        <div id="pm-metrics" class="grid grid-cols-3 gap-2.5 pt-2"></div>
+
+                        <div class="pt-3 border-t border-white/10">
+                            <p class="text-[10px] uppercase tracking-[0.22em] text-white/40 mb-2.5">Entregables</p>
+                            <div id="pm-deliverables" class="flex flex-wrap gap-2"></div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3 pt-4 border-t border-white/10">
+                        <div class="flex items-center gap-2">
+                            <button onclick="navigateModal(-1)" class="glass px-3.5 py-2 rounded-full text-[11px] uppercase tracking-wider hover:bg-white hover:text-[#070709] transition-all">← Prev</button>
+                            <button onclick="navigateModal(1)" class="glass px-3.5 py-2 rounded-full text-[11px] uppercase tracking-wider hover:bg-white hover:text-[#070709] transition-all">Next →</button>
+                        </div>
+                        <button onclick="closeDrawer('project-modal'); openDrawer('contact-modal');" class="px-5 py-2.5 rounded-full bg-white text-[#070709] text-[11px] font-bold uppercase tracking-wider hover:scale-105 transition-transform">
+                            Cotizar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="services-drawer" class="fixed inset-0 z-50 hidden justify-end modal-backdrop">
+        <div class="animate-fade-up w-full max-w-lg h-full glass-strong border-l border-white/10 p-7 sm:p-10 overflow-y-auto no-scrollbar flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between mb-10">
+                    <span class="text-[10px] uppercase tracking-[0.26em] text-white/45">Servicios · 2026</span>
+                    <button onclick="closeDrawer('services-drawer')" class="w-9 h-9 rounded-full glass flex items-center justify-center hover:bg-white hover:text-[#070709] transition-all">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight mb-3">Packs & Estudio</h2>
+                <p class="text-sm text-white/55 mb-8">Dirección creativa, gestión estratégica de comunidad y producción de contenido vertical.</p>
+
+                <div class="space-y-4">
+                    <div class="p-6 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-white/25 transition-colors">
+                        <span class="font-grotesk text-[11px] tracking-[0.2em] text-white/45">01 · MENSUAL</span>
+                        <h3 class="font-display text-xl font-bold mt-2 mb-2">Community Management Integral</h3>
+                        <p class="text-xs sm:text-sm text-white/60 leading-relaxed">Estrategia editorial, calendario de contenidos, copywriting, diseño de feed, gestión de historias y reporte mensual de KPIs.</p>
+                    </div>
+                    <div class="p-6 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-white/25 transition-colors">
+                        <span class="font-grotesk text-[11px] tracking-[0.2em] text-white/45">02 · PRODUCCIÓN</span>
+                        <h3 class="font-display text-xl font-bold mt-2 mb-2">Reels & UGC de Alto Impacto</h3>
+                        <p class="text-xs sm:text-sm text-white/60 leading-relaxed">Guiones con ganchos de retención, rodaje vertical en alta calidad, edición rítmica y entregas listas para orgánico y pauta.</p>
+                    </div>
+                    <div class="p-6 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-white/25 transition-colors">
+                        <span class="font-grotesk text-[11px] tracking-[0.2em] text-white/45">03 · CONSULTORÍA</span>
+                        <h3 class="font-display text-xl font-bold mt-2 mb-2">Auditoría & Dirección de Arte</h3>
+                        <p class="text-xs sm:text-sm text-white/60 leading-relaxed">Moodboard visual, paleta cromática, tipografías, revisión de perfil y sesión de fotografía lifestyle o de producto.</p>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="closeDrawer('services-drawer'); openDrawer('contact-modal');" class="mt-8 w-full py-4 rounded-full bg-white text-[#070709] font-semibold text-xs uppercase tracking-[0.2em] hover:scale-[1.02] transition-transform">
+                Solicitar presupuesto
+            </button>
+        </div>
+    </div>
+
+    <div id="contact-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+        <div class="animate-fade-up relative w-full max-w-md rounded-3xl glass-strong p-7 sm:p-9 shadow-2xl">
+            <button onclick="closeDrawer('contact-modal')" class="absolute top-5 right-5 w-9 h-9 rounded-full glass flex items-center justify-center hover:bg-white hover:text-[#070709] transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+            <p class="text-[10px] uppercase tracking-[0.26em] text-white/45 mb-2">Contacto directo</p>
+            <h3 class="font-display text-3xl font-bold tracking-tight mb-2">Hablemos</h3>
+            <p class="text-xs sm:text-sm text-white/55 mb-6">Disponible para marcas en Argentina, Latinoamérica y Europa.</p>
+
+            <div class="space-y-3">
+                <a href="mailto:hola@sofiavaldes.com" class="w-full py-3.5 px-5 rounded-2xl bg-white text-[#070709] font-semibold text-sm flex items-center justify-center hover:opacity-90 transition-opacity">
+                    hola@sofiavaldes.com
+                </a>
+                <button onclick="copyEmail()" class="w-full py-3 px-5 rounded-2xl border border-dashed border-white/20 hover:border-white/50 text-xs uppercase tracking-[0.18em] text-white/80 hover:text-white transition-colors">
+                    Copiar email
+                </button>
+                <a href="https://wa.me/5491100000000" target="_blank" rel="noreferrer" class="w-full py-3 px-5 rounded-2xl glass hover:bg-white/10 text-xs font-semibold uppercase tracking-[0.18em] flex items-center justify-center gap-2 transition-colors">
+                    WhatsApp
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25"/></svg>
+                </a>
+                <a href="https://instagram.com" target="_blank" rel="noreferrer" class="w-full py-3 px-5 rounded-2xl glass hover:bg-white/10 text-xs font-semibold uppercase tracking-[0.18em] flex items-center justify-center gap-2 transition-colors">
+                    Instagram
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25"/></svg>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div id="mobile-nav" class="fixed inset-0 z-50 hidden flex-col items-center justify-center gap-8 modal-backdrop">
+        <button onclick="closeDrawer('mobile-nav')" class="absolute top-6 right-6 w-10 h-10 rounded-full glass flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+        <button onclick="closeDrawer('mobile-nav'); resetToFirst();" class="font-display text-4xl font-bold">Work</button>
+        <button onclick="closeDrawer('mobile-nav'); openDrawer('services-drawer');" class="font-display text-4xl font-bold">Servicios</button>
+        <button onclick="closeDrawer('mobile-nav'); openDrawer('contact-modal');" class="font-display text-4xl font-bold">Contacto</button>
+    </div>
+
+    <div id="toast" class="toast fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-4 opacity-0 pointer-events-none z-[70] px-5 py-2.5 rounded-full bg-white text-[#070709] text-xs font-semibold shadow-2xl">
+        Email copiado al portapapeles
+    </div>
+
+    <script>
+        const projects = [
+            {
+                title: 'Aura Botanicals',
+                client: 'Aura Skincare Lab',
+                category: 'UGC · Skincare',
+                year: '2026',
+                accent: '#ff5d73',
+                tagline: 'Reels de retención y dirección estética para lanzamiento facial.',
+                desc: 'Estrategia creativa y producción de una serie de 12 piezas verticales enfocadas en texturas reales, rutinas minimalistas y ganchos de los primeros 2 segundos para orgánico y pauta en Meta Ads.',
+                img: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=900&q=85',
+                metrics: [{ l: 'Alcance', v: '+340%' }, { l: 'Views', v: '1.2M' }, { l: 'ROAS', v: '3.6x' }],
+                deliverables: ['12 Reels UGC', 'Fotografía producto', 'Guiones', 'Ads Cut']
+            },
+            {
+                title: 'Molienda Café',
+                client: 'Molienda Roasters',
+                category: 'CM · Lifestyle',
+                year: '2026',
+                accent: '#e8c39e',
+                tagline: 'Curaduría visual cálida y comunidad orgánica para cafetería de especialidad.',
+                desc: 'Gestión mensual de Instagram y TikTok con foco en atmósferas sensoriales, detrás de escena de baristas y una narrativa cercana que multiplicó las visitas físicas al local.',
+                img: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=85',
+                metrics: [{ l: 'Local', v: '+140%' }, { l: 'Eng.', v: '5.1%' }, { l: 'Seguidores', v: '+2.4k' }],
+                deliverables: ['Gestión mensual', 'Feed editorial', 'Stories diarias', 'Copywriting']
+            },
+            {
+                title: 'Casa Lino',
+                client: 'Casa Lino Studio',
+                category: 'Editorial · Fashion',
+                year: '2025',
+                accent: '#d6d3d1',
+                tagline: 'Producción fotográfica de temporada con luz natural y estética atemporal.',
+                desc: 'Dirección de arte para la cápsula otoño-invierno, combinando fotografía editorial, Reels de movimiento suave y diseño limpio de grilla para elevar el valor percibido de la marca.',
+                img: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=85',
+                metrics: [{ l: 'Guardados', v: '48K' }, { l: 'Eng.', v: '5.8%' }, { l: 'Ventas', v: '+41%' }],
+                deliverables: ['Dirección de arte', 'Lookbook', '8 Reels', 'Grilla mensual']
+            },
+            {
+                title: 'Nexo Studio',
+                client: 'Nexo Creative',
+                category: 'BTS · Reels',
+                year: '2026',
+                accent: '#38bdf8',
+                tagline: 'Behind the scenes dinámico e iluminación dramática para estudio audiovisual.',
+                desc: 'Documentación vertical en tiempo real de rodajes comerciales, edición rítmica sincronizada al beat y narrativa de autoridad pensada para atraer marcas corporativas.',
+                img: 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=900&q=85',
+                metrics: [{ l: 'Retención', v: '64%' }, { l: 'Views', v: '890K' }, { l: 'Leads', v: '+22' }],
+                deliverables: ['Cobertura BTS', 'Edición rápida', 'Sound design', 'Estrategia TikTok']
+            },
+            {
+                title: 'Atelier Luz',
+                client: 'Atelier Luz Interior',
+                category: 'Fotografía · Deco',
+                year: '2025',
+                accent: '#f59e0b',
+                tagline: 'Minimalismo arquitectónico y narrativa visual para estudio de interiorismo.',
+                desc: 'Rediseño completo de identidad en redes sociales, sesiones fotográficas editoriales y guiones de storytelling para posicionar a la fundadora como referente.',
+                img: 'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=900&q=85',
+                metrics: [{ l: 'Alcance', v: '+210%' }, { l: 'Eng.', v: '4.9%' }, { l: 'Consultas', v: '+18/m' }],
+                deliverables: ['Auditoría IG', 'Sesión editorial', 'Branding social', 'Copywriting']
+            },
+            {
+                title: 'Velvet Drop',
+                client: 'Velvet Beauty',
+                category: 'UGC · Unboxing',
+                year: '2026',
+                accent: '#f472b6',
+                tagline: 'Experiencia sensorial de unboxing diseñada para detener el scroll.',
+                desc: 'Producción ASMR y aesthetic unboxing con iluminación de estudio para el lanzamiento de nueva línea de lip oils, logrando récord de clics hacia e-commerce.',
+                img: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=900&q=85',
+                metrics: [{ l: 'CTR', v: '+68%' }, { l: 'Views', v: '1.8M' }, { l: 'Shares', v: '32K' }],
+                deliverables: ['Unboxing ASMR', 'Fotos detalle', '3 hooks A/B', 'Vertical 9:16']
+            },
+            {
+                title: 'Sola Eyewear',
+                client: 'Sola Optics',
+                category: 'Campaign · Summer',
+                year: '2025',
+                accent: '#fb923c',
+                tagline: 'Campaña digital de verano con foco en lifestyle y ritmo editorial.',
+                desc: 'Conceptualización visual, casting de micro-creadores y edición de piezas multipantalla para Instagram Reels, Stories y pauta de conversión.',
+                img: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=900&q=85',
+                metrics: [{ l: 'Alcance', v: '640K' }, { l: 'ROAS', v: '4.1x' }, { l: 'Eng.', v: '6.2%' }],
+                deliverables: ['Concepto creativo', 'Reels campaña', 'Stories interactivas', 'Ads Pack']
+            },
+            {
+                title: 'Bruma Ceramics',
+                client: 'Bruma Objetos',
+                category: 'CM · Artesanal',
+                year: '2025',
+                accent: '#a78bfa',
+                tagline: 'Narrativa de oficio lento y curaduría orgánica para marca de diseño.',
+                desc: 'Estrategia de contenido centrada en procesos artesanales, empacado cuidado y conexión emocional con una audiencia amante del diseño de autor.',
+                img: 'https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=900&q=85',
+                metrics: [{ l: 'Seguidores', v: '+4.8k' }, { l: 'Eng.', v: '6.4%' }, { l: 'Sold out', v: '48h' }],
+                deliverables: ['Calendario editorial', 'Video proceso', 'Fotografía', 'Community']
+            },
+            {
+                title: 'Forma Studio',
+                client: 'Forma Movement',
+                category: 'Content · Wellness',
+                year: '2026',
+                accent: '#34d399',
+                tagline: 'Contenido energético y estético para estudio boutique de pilates y bienestar.',
+                desc: 'Creación de comunidad local mediante rutinas cortas, tips de bienestar, testimonios reales y estética visual luminosa coherente en todas las plataformas.',
+                img: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=900&q=85',
+                metrics: [{ l: 'Reservas', v: '+85%' }, { l: 'Views', v: '520K' }, { l: 'Retención', v: '59%' }],
+                deliverables: ['Reels wellness', 'Gestión mensual', 'Testimonios', 'Diseño feed']
+            }
+        ];
+
+        const stage = document.getElementById('stage');
+        const track = document.getElementById('track');
+        const count = projects.length;
+        let cardElements = [];
+        let cardW = 340;
+        let cardH = 440;
+        let spacing = 390;
+        let totalWidth = spacing * count;
+
+        let targetScroll = 0;
+        let currentScroll = 0;
+        let velocity = 0;
+        let isDragging = false;
+        let dragStartX = 0;
+        let dragLastX = 0;
+        let dragMoved = 0;
+        let activeIndex = 0;
+        let modalIndex = 0;
+
+        function computeLayout() {
+            const vw = window.innerWidth;
+            if (vw < 640) {
+                cardW = Math.min(vw * 0.72, 270);
+                cardH = Math.min(window.innerHeight * 0.48, 360);
+                spacing = cardW + 34;
+            } else if (vw < 1024) {
+                cardW = 300;
+                cardH = 400;
+                spacing = 345;
+            } else {
+                cardW = 330;
+                cardH = 435;
+                spacing = 385;
+            }
+            totalWidth = spacing * count;
+            cardElements.forEach(el => {
+                el.style.width = cardW + 'px';
+                el.style.height = cardH + 'px';
+                el.style.marginLeft = -(cardW / 2) + 'px';
+                el.style.marginTop = -(cardH / 2) + 'px';
+            });
+        }
+
+        function buildCards() {
+            track.innerHTML = '';
+            cardElements = projects.map((p, i) => {
+                const el = document.createElement('article');
+                el.className = 'curved-card';
+                el.dataset.index = i;
+                el.innerHTML = `
+                    <div class="card-inner relative w-full h-full rounded-[26px] overflow-hidden border border-white/[0.12] bg-[#111117]">
+                        <img src="${p.img}" onerror="this.src='https://placehold.co/600x800/12121a/ffffff?text=${encodeURIComponent(p.title)}'" alt="${p.title}" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent"></div>
+                        <div class="absolute top-4 left-4 right-4 flex items-center justify-between">
+                            <span class="px-3 py-1 rounded-full glass text-[9px] uppercase tracking-[0.2em] font-medium text-white/90">${p.category}</span>
+                            <span class="font-grotesk text-[10px] tracking-widest text-white/70">${String(i + 1).padStart(2, '0')}</span>
+                        </div>
+                        <div class="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-2">
+                            <div>
+                                <p class="text-[10px] uppercase tracking-[0.18em] text-white/60">${p.client}</p>
+                                <h3 class="font-display text-xl font-bold text-white leading-tight mt-0.5">${p.title}</h3>
+                            </div>
+                            <span class="w-8 h-8 rounded-full glass flex items-center justify-center text-white shrink-0">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25"/></svg>
+                            </span>
+                        </div>
+                    </div>
+                `;
+                el.addEventListener('click', () => {
+                    if (dragMoved > 10) return;
+                    if (i === activeIndex) {
+                        openProjectModal(i);
+                    } else {
+                        scrollToIndex(i);
+                    }
+                });
+                track.appendChild(el);
+                return el;
+            });
+            computeLayout();
+        }
+
+        function updateActiveUI(idx) {
+            const p = projects[idx];
+            document.getElementById('meta-index').textContent = String(idx + 1).padStart(2, '0');
+            document.getElementById('meta-category').textContent = p.category;
+            document.getElementById('meta-year').textContent = p.year;
+            document.getElementById('meta-title').textContent = p.title;
+            document.getElementById('meta-tagline').textContent = p.tagline;
+            document.getElementById('ambient-glow').style.background = `radial-gradient(circle, ${p.accent} 0%, transparent 72%)`;
+            document.getElementById('progress-bar').style.width = `${((idx + 1) / count) * 100}%`;
+        }
+
+        function scrollToIndex(idx) {
+            const currentMod = ((currentScroll % totalWidth) + totalWidth) % totalWidth;
+            const targetMod = idx * spacing;
+            let diff = targetMod - currentMod;
+            if (diff > totalWidth / 2) diff -= totalWidth;
+            if (diff < -totalWidth / 2) diff += totalWidth;
+            targetScroll += diff;
+        }
+
+        function stepCarousel(dir) {
+            const next = (activeIndex + dir + count) % count;
+            scrollToIndex(next);
+        }
+
+        function resetToFirst(e) {
+            if (e) e.preventDefault();
+            scrollToIndex(0);
+        }
+
+        function openActiveProject() {
+            openProjectModal(activeIndex);
+        }
+
+        function animate() {
+            const prev = currentScroll;
+            currentScroll += (targetScroll - currentScroll) * (isDragging ? 0.28 : 0.085);
+            velocity = currentScroll - prev;
+
+            const vw = window.innerWidth;
+            const halfTotal = totalWidth / 2;
+            let closestIdx = 0;
+            let closestDist = Infinity;
+
+            const skewFactor = Math.max(-7.5, Math.min(7.5, -velocity * 0.12));
+
+            cardElements.forEach((el, i) => {
+                let rawX = i * spacing - currentScroll;
+                let x = ((rawX + halfTotal) % totalWidth + totalWidth) % totalWidth - halfTotal;
+
+                const distNorm = x / (vw * 0.52);
+                const absNorm = Math.abs(distNorm);
+
+                if (Math.abs(x) < closestDist) {
+                    closestDist = Math.abs(x);
+                    closestIdx = i;
+                }
+
+                const curveY = Math.pow(distNorm, 2) * (vw < 640 ? 48 : 78);
+                const depthZ = -Math.pow(absNorm, 1.5) * 210;
+                const rotY = -distNorm * (vw < 640 ? 18 : 26);
+                const rotZ = distNorm * 1.8 + skewFactor * 0.45;
+                const scale = Math.max(0.76, 1.07 - absNorm * 0.18);
+                const opacity = Math.max(0, 1 - Math.max(0, absNorm - 1.05) * 0.9);
+                const zIndex = Math.round(100 - absNorm * 30);
+
+                el.style.transform = `translate3d(${x.toFixed(2)}px, ${curveY.toFixed(2)}px, ${depthZ.toFixed(2)}px) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) skewX(${(skewFactor * 0.35).toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+                el.style.opacity = opacity.toFixed(3);
+                el.style.zIndex = zIndex;
+            });
+
+            if (closestIdx !== activeIndex) {
+                cardElements[activeIndex]?.classList.remove('is-active');
+                activeIndex = closestIdx;
+                cardElements[activeIndex]?.classList.add('is-active');
+                updateActiveUI(activeIndex);
+            } else if (!cardElements[activeIndex]?.classList.contains('is-active')) {
+                cardElements[activeIndex]?.classList.add('is-active');
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        stage.addEventListener('wheel', e => {
+            if (isAnyOverlayOpen()) return;
+            e.preventDefault();
+            const delta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+            targetScroll += delta * 1.15;
+        }, { passive: false });
+
+        stage.addEventListener('pointerdown', e => {
+            if (e.button !== 0 && e.pointerType === 'mouse') return;
+            isDragging = true;
+            dragMoved = 0;
+            dragStartX = e.clientX;
+            dragLastX = e.clientX;
+        });
+
+        window.addEventListener('pointermove', e => {
+            if (!isDragging) return;
+            const dx = e.clientX - dragLastX;
+            dragMoved += Math.abs(dx);
+            dragLastX = e.clientX;
+            targetScroll -= dx * 1.65;
+        });
+
+        window.addEventListener('pointerup', () => {
+            if (!isDragging) return;
+            isDragging = false;
+            targetScroll += velocity * 6;
+        });
+
+        window.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                closeDrawer('project-modal');
+                closeDrawer('services-drawer');
+                closeDrawer('contact-modal');
+                closeDrawer('mobile-nav');
+                return;
+            }
+            if (document.getElementById('project-modal').classList.contains('flex')) {
+                if (e.key === 'ArrowRight') navigateModal(1);
+                if (e.key === 'ArrowLeft') navigateModal(-1);
+                return;
+            }
+            if (!isAnyOverlayOpen()) {
+                if (e.key === 'ArrowRight') stepCarousel(1);
+                if (e.key === 'ArrowLeft') stepCarousel(-1);
+            }
+        });
+
+        window.addEventListener('resize', computeLayout);
+
+        function isAnyOverlayOpen() {
+            return ['project-modal', 'services-drawer', 'contact-modal', 'mobile-nav'].some(id =>
+                document.getElementById(id).classList.contains('flex')
+            );
+        }
+
+        function openProjectModal(idx) {
+            modalIndex = idx;
+            const p = projects[idx];
+            document.getElementById('pm-img').src = p.img;
+            document.getElementById('pm-badge').textContent = p.category;
+            document.getElementById('pm-client').textContent = p.client;
+            document.getElementById('pm-year').textContent = p.year;
+            document.getElementById('pm-title').textContent = p.title;
+            document.getElementById('pm-desc').textContent = p.desc;
+            document.getElementById('pm-metrics').innerHTML = p.metrics
+                .map(m => `<div class="rounded-2xl bg-white/[0.04] border border-white/10 p-3 text-center"><p class="font-display font-bold text-lg text-white">${m.v}</p><p class="text-[9px] uppercase tracking-wider text-white/45 mt-0.5">${m.l}</p></div>`)
+                .join('');
+            document.getElementById('pm-deliverables').innerHTML = p.deliverables
+                .map(d => `<span class="px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-[11px] text-white/80">${d}</span>`)
+                .join('');
+            openDrawer('project-modal');
+        }
+
+        function navigateModal(dir) {
+            const next = (modalIndex + dir + count) % count;
+            scrollToIndex(next);
+            openProjectModal(next);
+        }
+
+        function openDrawer(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeDrawer(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        ['project-modal', 'services-drawer', 'contact-modal'].forEach(id => {
+            document.getElementById(id).addEventListener('click', e => {
+                if (e.target.id === id) closeDrawer(id);
+            });
+        });
+
+        function copyEmail() {
+            const input = document.createElement('input');
+            input.value = 'hola@sofiavaldes.com';
+            document.body.appendChild(input);
+            input.select();
+            document.execCommand('copy');
+            document.body.removeChild(input);
+
+            const toast = document.getElementById('toast');
+            toast.style.opacity = '1';
+            toast.style.transform = 'translate(-50%, 0)';
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translate(-50%, 16px)';
+            }, 2200);
+        }
+
+        buildCards();
+        updateActiveUI(0);
+        requestAnimationFrame(animate);
+    </script>
+</body>
+</html>
